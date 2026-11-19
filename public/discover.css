@@ -1,0 +1,26 @@
+.discovery{margin:24px 0 48px}
+.gem-cover{display:grid;grid-template-columns:1.05fr 1fr;overflow:hidden;border-radius:18px;background:#183d32;color:#fff9ed;margin-bottom:32px}
+.gem-cover>div{padding:clamp(26px,4.2vw,60px)}
+.gem-cover>img{width:100%;height:100%;max-height:376px;object-fit:cover;min-height:240px}
+.gem-cover h1,.gem-profile h1{font-family:'Malgun Gothic',sans-serif;letter-spacing:-.07em;line-height:1.12;font-size:clamp(40px,5vw,68px);margin:10px 0 16px}
+.gem-cover .eyebrow{color:#d9e7c9}.gem-cover .button{background:#f5ebc9;color:#173a30;margin-top:20px}
+.gem-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.filters-row{margin:14px 0 20px}
+.react-chip{border:1px solid #bdc9bc;background:#fffdf7;color:#264336;border-radius:20px;padding:8px 13px;font-size:14px;min-height:40px}
+.react-chip[aria-pressed=true]{background:#264c3d;color:white;border-color:#264c3d}
+.gem-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.gem-card,.gem-note,.gem-form{background:var(--card);border:1px solid var(--border);border-radius:15px;overflow:hidden}
+.gem-card .gem-actions{padding:0 15px 16px}.story-link{display:block;width:100%;padding:0;background:transparent;color:inherit;text-align:left;border:0}
+.story-link>img,.story-link>.shop-art{display:block;width:100%;height:186px;object-fit:cover}.story-link>.shop-art{display:grid}
+.story-content{padding:16px}.story-content h3{margin:7px 0;font-size:21px;line-height:1.35;letter-spacing:-.045em}
+.story-content p,.gem-note p{overflow-wrap:anywhere}.story-content p{color:#455348;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.story-content small,.gem-note small{display:block;margin:8px 0;color:#506358}
+.gem-label{display:inline-block;color:#1c543e;background:#deedd9;padding:3px 9px;border-radius:6px;font-size:14px;margin:4px}
+.gem-profile{max-width:760px;margin:24px auto 36px}.gem-profile>h2{margin-top:24px}
+.gem-note,.gem-form{padding:18px;margin:14px 0}.gem-note>*+*,.gem-form>*+*{margin-top:12px}.gem-form{display:grid;gap:6px}
+.gem-form input,.gem-form textarea,.gem-form select{width:100%}.note-img{width:100%;max-height:270px;object-fit:cover;border-radius:8px}
+.access-record{display:grid;grid-template-columns:minmax(100px,32%) 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--border)}
+.access-record img{width:100%;height:145px;object-fit:cover;border-radius:9px}.access-record ul{padding-left:18px}
+@media(max-width:800px){.gem-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.nav-wrap nav{grid-template-columns:repeat(5,minmax(0,1fr))}.nav-wrap nav button{padding:8px 1px;font-size:14px}
+.gem-cover{grid-template-columns:1.2fr .8fr}.gem-cover>div{padding:23px 12px 23px 17px}.gem-cover .eyebrow{font-size:12px}.gem-cover h1{font-size:36px}.gem-cover>img{min-height:100%;max-height:none}.gem-cover p{font-size:14px}
+.gem-grid{grid-template-columns:1fr}.gem-card{width:100%}.story-link>img,.story-link>.shop-art{height:185px}.discovery{margin-top:12px}.gem-profile h1{font-size:38px}.gem-actions .field{min-width:0}.access-record{grid-template-columns:1fr}.access-record img{max-height:200px}}

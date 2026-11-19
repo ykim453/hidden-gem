@@ -1,0 +1,7 @@
+{
+  "name": "hidden-gems-neighborhood",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22.13.0"},
+  "scripts": {"build": "node build.mjs", "start": "node build.mjs && node server.mjs"}
+}
