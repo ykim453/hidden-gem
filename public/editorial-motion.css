@@ -1,0 +1,69 @@
+/* Reveals opt in per element; without the hook, all page content stays visible. */
+[data-editorial-motion="on"] .editorial-reveal {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 850ms cubic-bezier(.2,.65,.25,1), transform 950ms cubic-bezier(.2,.65,.25,1);
+  transition-delay: var(--editorial-delay, 0ms);
+}
+[data-editorial-motion="on"] .editorial-reveal[data-editorial-reveal="pending"] {
+  opacity: 0;
+  transform: translate3d(0, 42px, 0);
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+[data-editorial-motion="on"] .night-cover h1 > .editorial-reveal[data-editorial-reveal="pending"] {
+  transform: translate3d(0, 50px, 0);
+}
+[data-editorial-motion="on"] .editorial-reveal[data-editorial-reveal="instant"],
+[data-editorial-motion="on"] .editorial-reveal:focus-within {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+  pointer-events: auto;
+}
+/* The actual photo responds gently; forms, entrance evidence and maps do not. */
+@media (hover: hover) and (pointer: fine) {
+  [data-editorial-motion="on"] .gazette-grid .story-link > img {
+    transition: filter 450ms ease;
+  }
+  [data-editorial-motion="on"] .gazette-grid .story-link:hover > img {
+    filter: brightness(1.05) saturate(.9);
+  }
+  [data-editorial-motion="on"] .gazette-grid .story-link > .shop-art img {
+    transition: transform 650ms cubic-bezier(.2,.65,.25,1);
+  }
+  [data-editorial-motion="on"] .gazette-grid .story-link:hover > .shop-art img {
+    transform: scale(1.035);
+  }
+}
+@media (max-width: 720px) {
+  [data-editorial-motion="on"] .editorial-reveal {
+    transition-duration: 700ms, 780ms;
+  }
+  [data-editorial-motion="on"] .editorial-reveal[data-editorial-reveal="pending"],
+  [data-editorial-motion="on"] .night-cover h1 > .editorial-reveal[data-editorial-reveal="pending"] {
+    transform: translate3d(0, 28px, 0);
+  }
+}
+/* Explicit user opt-in is scoped to this root, never to unrelated UI. */
+@media (prefers-reduced-motion: reduce) {
+  [data-editorial-motion="on"][data-editorial-force="true"] .editorial-reveal:not([data-editorial-reveal="instant"]):not(:focus-within) {
+    transition: opacity 850ms cubic-bezier(.2,.65,.25,1), transform 950ms cubic-bezier(.2,.65,.25,1) !important;
+    transition-delay: var(--editorial-delay, 0ms) !important;
+  }
+  [data-editorial-motion="on"]:not([data-editorial-force="true"]) .editorial-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    pointer-events: auto;
+  }
+  [data-editorial-motion="on"]:not([data-editorial-force="true"]) .gazette-grid .story-link img {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 720px) {
+  [data-editorial-motion="on"][data-editorial-force="true"] .editorial-reveal:not([data-editorial-reveal="instant"]):not(:focus-within) {
+    transition-duration: 700ms, 780ms !important;
+  }
+}

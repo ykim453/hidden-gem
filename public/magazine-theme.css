@@ -1,0 +1,122 @@
+/* 확정 시안: 사진 위 메뉴 · 명조 제목 · 유리 카드 · 크림색 편집면 */
+:root{--paper:#f1f0e8;--card:#faf9f3;--ink:#2d483e;--green:#315649;--sage:#e0e7dd;--soft-green:#e3e9df;--muted:#626f67;--border:#d6d8cc;--serif:"Noto Serif CJK KR","Nanum Myeongjo","AppleMyungjo",Batang,"바탕",Georgia,serif}
+html,body{background:var(--paper);color:var(--ink)}body{font-size:16px}
+.shell{width:min(1400px,calc(100% - 96px));max-width:1400px}
+.topbar{position:relative;z-index:20;background:var(--paper);border-bottom:1px solid var(--border)}
+.nav-wrap{min-height:100px;grid-template-columns:1fr auto 1fr;gap:40px}
+.brand{font-size:34px;font-weight:500;letter-spacing:.035em;gap:16px}.brand .brand-stone{width:27px;height:29px}
+.brand-name{display:flex;flex-direction:column;gap:5px}.brand-name small{font:500 10px/1.1 sans-serif;letter-spacing:.2em}
+.primary-nav button{font-size:16px;font-weight:500;letter-spacing:.06em;padding:12px 22px}
+.primary-nav button.active{background:transparent;border-bottom:1px solid currentColor;border-radius:0}
+.button.account{max-width:230px;overflow-wrap:anywhere;border:0;font-size:15px;font-weight:500}
+.immersive-discovery>.topbar{position:absolute;top:0;left:0;width:100%;background:transparent;border:0;color:#f8f8ee}
+.immersive-discovery>.topbar .brand,.immersive-discovery>.topbar .primary-nav button,.immersive-discovery>.topbar .button.account{color:#f8f8ee}
+.immersive-discovery>.topbar .brand-stone{background:#f4f5e9}.immersive-discovery>.topbar .brand-stone::before{background:#c7d4c8}.immersive-discovery>.topbar .brand-stone::after{background:#8da69a}
+.immersive-discovery>.topbar button:hover{background:#ffffff18}.immersive-discovery>.topbar button:focus-visible{outline-color:white}
+.immersive-discovery>main.shell{width:100%;max-width:none}
+.neighborhood-gazette{margin:0 0 70px}
+.gazette-cover{position:relative;display:block;isolation:isolate;min-height:0;border-radius:0;overflow:hidden;background:#51695f;color:#f8f7ed;box-shadow:none}
+.gazette-cover-photo{z-index:-2;object-fit:cover;object-position:center 58%;filter:saturate(.65)}
+.gazette-cover::after{z-index:-1;background:linear-gradient(90deg,rgba(24,49,41,.48),rgba(37,60,50,.12) 68%),linear-gradient(0deg,rgba(21,45,36,.52),rgba(37,58,49,.12) 65%,rgba(27,46,40,.38))}
+.gazette-cover-inner{width:min(1400px,calc(100% - 96px));margin-inline:auto;min-height:min(860px,94svh);display:grid;grid-template-columns:minmax(300px,.9fr) minmax(0,1.8fr);align-items:end;gap:clamp(28px,3.5vw,60px);padding:190px 0 85px}
+.gazette-cover-copy{position:relative;z-index:1;padding:0;max-width:none}
+.gazette-cover-kicker{font-size:14px;font-weight:500;letter-spacing:.22em;margin-bottom:30px;color:#ecf0e5}
+.gazette-cover h1{margin:0;font-family:var(--serif);font-size:clamp(50px,4.8vw,78px);font-weight:500;line-height:1.32;letter-spacing:-.065em;text-shadow:0 1px 20px #17382a12}
+.gazette-cover h1 span{display:block;white-space:nowrap}
+.gazette-cover-deck{max-width:340px;font-size:16px;line-height:1.9;color:#f0f1e7;margin:30px 0 24px}
+.gazette-browse{color:#f8f8ee;background:rgba(244,247,237,.09);border:1px solid #edf2e57a;border-radius:40px;padding:11px 21px;min-height:46px;font-size:14px;font-weight:500;box-shadow:none}
+.gazette-browse:hover{color:#fff;background:#ffffff25}
+.discovery-glass-panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.discovery-glass-card{min-width:0;display:flex;flex-direction:column;gap:14px;min-height:335px;padding:25px 21px 20px;color:#2e4b40;background:rgba(245,247,238,.79);border:1px solid rgba(255,255,247,.7);border-radius:14px;backdrop-filter:blur(12px);box-shadow:0 4px 24px #17382a06}
+.glass-card-label{margin:0;font-family:inherit;font-size:14px;font-weight:500;letter-spacing:.07em;line-height:1.5;color:#526d60}
+.discovery-glass-card .glass-metric{font:500 clamp(44px,4vw,64px)/1.2 var(--serif);letter-spacing:-.055em;margin:7px 0 10px;color:#2b4c3d}
+.glass-metric small{font:400 16px/1.4 sans-serif;letter-spacing:0;margin-left:8px}
+.discovery-glass-card:last-child .glass-metric{font-size:clamp(25px,2.6vw,40px);line-height:1.5;overflow-wrap:anywhere}
+.glass-shop-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;padding:7px 0;border:0;background:transparent;color:inherit;text-align:left;font-size:15px}
+.glass-shop-row span,.glass-shop-row small{font-size:14px;color:#607267}.glass-shop-row:hover{text-decoration:underline}.glass-shop-row:focus-visible{outline-offset:2px}
+.glass-link{margin-top:auto;min-height:44px;padding:12px 0 0;border:0;border-top:1px solid #738e7b47;background:transparent;color:#345b47;text-align:left;font-size:14px;font-weight:600}
+.glass-link:hover{color:#163c2b;text-decoration:underline}
+.glass-entrance-photo{width:100%;height:108px;object-fit:cover;border-radius:6px}
+.glass-date{font-size:14px;line-height:1.5;color:#425c4e}.glass-date time{display:block;font-weight:600;letter-spacing:.025em}
+.discovery-glass-card p{font-size:14px;line-height:1.7}.discovery-glass-card strong{font-weight:600;font-size:16px;line-height:1.6}
+.glass-door-icon{display:block;position:relative;width:44px;height:58px;border:1.4px solid #627d6d;border-bottom:0;margin:10px 0 4px 10px}
+.glass-door-icon::before{content:"";position:absolute;inset:6px 7px -3px 5px;border:1.4px solid #627d6d;transform:skewY(-9deg)}
+.glass-door-icon::after{content:"";position:absolute;left:-9px;right:-9px;bottom:0;border-top:1.4px solid #627d6d}
+.cover-caption{position:absolute;bottom:18px;right:48px;font-size:12px;color:#f2f4e4c7}
+.gazette-feed-heading,.neighborhood-gazette>.feed-tools,.gazette-grid,.discovery-view-links,.neighborhood-gazette>.gem-form,.neighborhood-gazette>.empty{width:min(1400px,calc(100% - 96px));margin-inline:auto}
+.gazette-feed-heading{padding-top:66px;margin-top:0;align-items:end}
+.gazette-feed-heading h2{font-size:clamp(32px,3vw,46px);font-weight:500;letter-spacing:-.04em;line-height:1.35;scroll-margin-top:24px}
+.section-kicker{font-size:12px;letter-spacing:.22em;font-weight:500;color:#658575;margin-bottom:12px}
+.gazette-feed-heading .button.secondary{border-radius:40px;font-size:14px;background:transparent}
+.discovery-view-links{display:flex;justify-content:flex-end;margin-top:20px}
+.discovery-view-links button{background:transparent;color:var(--green);border:0;font-size:14px;min-height:44px;padding:8px 0;text-decoration:underline;text-underline-offset:5px}
+.neighborhood-gazette .feed-tools{border-bottom:1px solid var(--border);padding:13px 0;margin-top:14px;margin-bottom:26px}
+.filters-row .react-chip,.gazette-grid .react-chip{font-size:14px}
+.filter-menu summary{font-size:14px;min-height:44px;display:flex;align-items:center;gap:8px}
+.filter-menu summary::after{content:'⌄';font-size:16px}
+.filter-fields{border-radius:10px;box-shadow:0 12px 32px #243d2c16}.filter-fields .field{font-size:14px}.filter-fields input,.filter-fields select{font-size:16px}
+.gazette-grid{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:24px 32px}
+.gazette-grid .gem-card{border:1px solid #d7d7ca;border-radius:13px;background:#faf9f3;box-shadow:none;transition:border-color .15s}
+.gazette-grid .gem-card:hover{border-color:#849c8b}.gazette-grid .gem-card:first-child{grid-row:span 3}
+.gazette-grid .gem-card:first-child .story-link>img,.gazette-grid .gem-card:first-child .story-link>.shop-art{aspect-ratio:1.6}
+.gazette-grid .gem-card:first-child .story-content{padding:24px 26px 4px}
+.gazette-grid .story-content h3{font-weight:500;line-height:1.35}
+.gazette-grid .gem-card:first-child .story-content h3{font-size:36px}
+.gazette-grid .story-content .story-quote{font-size:18px;font-weight:500;line-height:1.65;margin:12px 0}
+.gazette-grid .story-reason{font-size:16px;line-height:1.8;color:var(--muted)}
+.gazette-grid .story-content small{font-size:13px}.gazette-grid .meta{font-size:13px;font-weight:500}
+.gazette-grid .gem-card:not(:first-child) .story-link{padding:0;grid-template-columns:36% minmax(0,1fr);gap:20px;align-items:center}
+.gazette-grid .gem-card:not(:first-child) .story-link>img,.gazette-grid .gem-card:not(:first-child) .story-link>.shop-art{height:205px;aspect-ratio:auto;border-radius:0}
+.gazette-grid .gem-card:not(:first-child) .story-content{padding:20px 20px 20px 0}
+.gazette-grid .gem-card:not(:first-child) .story-content h3{font-size:27px}
+.gazette-grid .gem-card:not(:first-child) .story-content .story-quote{font-size:16px;line-height:1.65}
+.gazette-grid .gem-card .gem-actions{padding:14px 24px 18px;border-top:1px solid #d6d8cc88;margin-top:0}
+.gazette-grid .gem-card:first-child .gem-actions{margin-top:22px}.gazette-grid .gem-label{font-size:13px;line-height:1.6}
+.shop-art img{filter:saturate(.75)}.gem-profile{max-width:820px;margin-top:36px}.gem-profile>h1{font-weight:500}
+.gem-profile>.entrance,.gem-profile>.partner-coupons,.gem-note,.gem-form,.account-panel,.swap-card{background:var(--card);border-radius:12px;box-shadow:none}
+.gem-profile>.entrance h2,.gem-profile>.partner-coupons h2,.gem-profile>h2{font-weight:500}
+.observed-date{background:var(--sage)}.footer{border-top-color:var(--border)}.gem-profile>.button.text:first-child::before{content:none}
+@media(min-width:721px) and (max-width:1100px){
+  .shell,.gazette-cover-inner,.gazette-feed-heading,.neighborhood-gazette>.feed-tools,.gazette-grid,.discovery-view-links,.neighborhood-gazette>.gem-form,.neighborhood-gazette>.empty{width:calc(100% - 64px)}
+  .gazette-cover-inner{grid-template-columns:1fr;gap:36px;padding-top:150px;padding-bottom:55px;min-height:0}
+  .gazette-cover h1{font-size:58px}.gazette-cover h1 span{display:inline}.gazette-cover h1 span:last-child{display:block}
+  .gazette-cover-deck{max-width:none;margin:18px 0}.discovery-glass-card{min-height:300px}
+  .gazette-grid .gem-card:not(:first-child) .story-link{grid-template-columns:32% minmax(0,1fr);gap:15px}
+  .gazette-grid .gem-card:not(:first-child) .story-content h3{font-size:24px}
+}
+@media(max-width:720px){
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}.shell{width:calc(100% - 36px)}
+  .nav-wrap{display:flex;justify-content:space-between;min-height:80px;gap:12px}.brand{font-size:26px;gap:9px}.brand .brand-stone{width:22px;height:24px}.brand-name small{font-size:9px}
+  .button.account{max-width:140px;min-width:58px;font-size:14px;padding:8px}.topbar{backdrop-filter:none}
+  .nav-wrap .primary-nav{position:fixed!important;top:auto!important;bottom:0!important;left:0!important;right:0!important;width:100%;z-index:30;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;background:#f9faf2;border-top:1px solid #d2dacf;padding:6px 14px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -3px 16px #233b2410}
+  .nav-wrap .primary-nav button,.immersive-discovery>.topbar .primary-nav button{color:var(--green);font-size:14px;letter-spacing:0;flex-direction:column;gap:3px;min-height:49px;padding:5px 2px;border:0;border-radius:10px}
+  .nav-wrap .primary-nav button.active{background:var(--soft-green)}.nav-wrap .primary-nav button:focus-visible{outline-color:var(--green)}
+  .gazette-cover-inner{width:calc(100% - 40px);min-height:0;display:block;padding:132px 0 52px}
+  .gazette-cover-photo{object-position:60% center}
+  .gazette-cover::after{background:linear-gradient(180deg,#233f3444,#25483d66 40%,#213d3080)}
+  .gazette-cover-kicker{font-size:13px;margin-bottom:21px;letter-spacing:.16em}
+  .gazette-cover h1{font-size:clamp(43px,10.8vw,65px);line-height:1.35}
+  .gazette-cover-deck{font-size:16px;line-height:1.8;max-width:320px;margin:24px 0 20px}
+  .gazette-browse{padding:10px 18px}
+  .discovery-glass-panels{margin-top:38px;grid-template-columns:minmax(0,1fr);gap:12px}
+  .discovery-glass-card{min-height:0;padding:23px 22px;gap:12px;border-radius:12px;background:rgba(245,247,238,.85)}
+  .discovery-glass-card .glass-metric{font-size:52px;margin:0 0 4px}.discovery-glass-card:last-child .glass-metric{font-size:32px}
+  .glass-entrance-photo{height:170px}.glass-card-label{font-size:14px}
+  .discovery-glass-card p,.glass-link,.glass-date{font-size:14px}.glass-date time{display:inline;margin-left:8px}
+  .cover-caption{font-size:12px;right:20px;left:20px;bottom:15px;text-align:right}
+  .gazette-feed-heading,.neighborhood-gazette>.feed-tools,.gazette-grid,.discovery-view-links,.neighborhood-gazette>.gem-form,.neighborhood-gazette>.empty{width:calc(100% - 36px)}
+  .gazette-feed-heading{padding-top:40px;gap:10px;align-items:center}.gazette-feed-heading h2{font-size:30px}.section-kicker{font-size:11px;letter-spacing:.12em}
+  .gazette-feed-heading .button.secondary{font-size:14px;padding:8px 12px;white-space:nowrap}.discovery-view-links{margin-top:8px}
+  .neighborhood-gazette .feed-tools{display:block;margin-top:5px;margin-bottom:20px}
+  .filters-row{display:flex;flex-wrap:wrap;gap:6px}.filters-row .react-chip{font-size:14px;padding:8px 12px}
+  .filter-menu{margin-top:4px}.filter-fields{right:0;width:min(330px,calc(100vw - 36px));padding:16px}
+  .gazette-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}.gazette-grid .gem-card:first-child{grid-row:auto;grid-column:auto}
+  .gazette-grid .gem-card:first-child .story-content{padding:20px 20px 2px}.gazette-grid .gem-card:first-child .story-content h3{font-size:31px}
+  .gazette-grid .gem-card:not(:first-child) .story-link{grid-template-columns:33% minmax(0,1fr);gap:15px}
+  .gazette-grid .gem-card:not(:first-child) .story-content{padding:15px 12px 15px 0}.gazette-grid .gem-card:not(:first-child) .story-content h3{font-size:24px}
+  .gazette-grid .gem-card:not(:first-child) .story-content .story-quote{font-size:15px;margin:8px 0}
+  .gazette-grid .gem-card:not(:first-child) .story-link>img,.gazette-grid .gem-card:not(:first-child) .story-link>.shop-art{height:100%;min-height:180px}
+  .gazette-grid .gem-card .gem-actions{padding:12px 15px 15px}.gazette-grid .react-chip{font-size:14px;padding:7px 9px}
+  .gem-profile{margin-top:20px}.footer{font-size:13px;padding-block:25px;gap:12px;flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}

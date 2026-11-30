@@ -1,0 +1,245 @@
+:root {
+  --paper: #dce4df;
+  --card: #ebefe9;
+  --ink: #182d32;
+  --muted: #445b55;
+  --border: #b7c7bf;
+  --sage: #cdded4;
+  --soft-green: #cdded4;
+  --green: #2f6355;
+}
+
+body {
+  background: linear-gradient(145deg, #d6e1db, #e3e7dc 55%, #d2ded7);
+}
+
+.gem-cover .night-cover-inner {
+  position: relative;
+  z-index: 1;
+  min-height: max(660px, 100svh);
+  max-height: none;
+  padding-top: 108px;
+}
+.gem-cover .night-cover-main {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 78px);
+  padding: 26px 0 22px;
+}
+.gem-cover::after {
+  z-index: 0;
+  background:
+    linear-gradient(90deg, #0d19299c 0%, #101d2d5c 27%, #0b1a241a 50%, transparent 76%),
+    linear-gradient(180deg, #08152070 0%, transparent 30%, transparent 75%, #081520a6 100%);
+}
+.gem-cover .night-cover-title {min-width: 0}
+.gem-cover h1 {
+  font-size: clamp(58px, 7.5vw, 124px);
+  line-height: 1.22;
+  word-break: keep-all;
+  letter-spacing: -.085em;
+}
+.gem-cover .night-cover-story {
+  margin: 22px 0 0;
+  max-width: 360px;
+  padding: 0;
+}
+.gem-cover .night-lead {
+  font-size: clamp(23px, 2.5vw, 37px);
+  line-height: 1.5;
+}
+.gem-cover .night-description {
+  font-size: 16px;
+  margin-top: 14px;
+  line-height: 1.75;
+  max-width: 29ch;
+}
+.gem-cover-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-top: 22px;
+}
+.gem-cover .night-primary, .gem-cover .night-map-link {margin: 0}
+.gem-cover .night-primary {
+  border: 0;
+  border-radius: 999px;
+  background: #c3decf;
+  color: #163932;
+  font-weight: 700;
+}
+.gem-cover .night-primary:hover {background: #e0f2e7}
+.gem-cover-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  opacity: .95;
+  pointer-events: none;
+}
+.gem-cover-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% 54%;
+  transform: scale(1.04);
+  animation: gem-photo-drift 12s ease-in-out infinite alternate;
+}
+.gem-cover-glint {
+  position: absolute;
+  inset: -25% -45%;
+  pointer-events: none;
+  background: linear-gradient(108deg, transparent 40%, #b9e3fa20 47%, #f8e7cb52 50%, #cfbffb18 55%, transparent 61%);
+  mix-blend-mode: screen;
+  animation: gem-light-travel 8s ease-in-out infinite;
+}
+.gem-sparkle {
+  position: absolute;
+  width: var(--size, 29px);
+  aspect-ratio: 1;
+  background:
+    linear-gradient(90deg,transparent,#f4fff7,transparent) center / 100% 2px no-repeat,
+    linear-gradient(0deg,transparent,#f4fff7,transparent) center / 2px 100% no-repeat,
+    radial-gradient(circle,#fffdf7 3%,#e1ffdd84 17%,transparent 58%);
+  filter: drop-shadow(0 0 7px #a9fde4);
+  opacity: 0;
+  mix-blend-mode: screen;
+  animation: gem-star-sway var(--cycle, 4s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+.sparkle-1 {left: 84%; top: 58%; --size: 28px; --delay: -.9s}
+.sparkle-2 {left: 86%; top: 55%; --size: 18px; --delay: -2s; --cycle: 5s}
+.sparkle-3 {left: 76%; top: 43%; --size: 26px; --delay: -.5s; --cycle: 4.5s}
+.sparkle-4 {left: 80%; top: 83%; --size: 15px; --delay: -3s; --cycle: 5.5s}
+.sparkle-5 {left: 49%; top: 81%; --size: 18px; --delay: -1.8s; --cycle: 5.7s}
+.gem-cover[data-gem-motion="paused"] :is(.gem-cover-art img,.gem-cover-glint,.gem-sparkle) {
+  animation-play-state: paused;
+}
+@keyframes gem-photo-drift {
+  from {transform: scale(1.045) translate3d(-.5%, .6%, 0)}
+  to {transform: scale(1.13) translate3d(1.1%, -1.2%, 0)}
+}
+@keyframes gem-light-travel {
+  0%, 16% {transform: translateX(-60%); opacity: 0}
+  31% {opacity: .95}
+  55%, 100% {transform: translateX(60%); opacity: 0}
+}
+@keyframes gem-star-sway {
+  0%, 100% {opacity: 0; transform: translate3d(-5px, 5px, 0) rotate(-20deg) scale(.32)}
+  25% {opacity: .92; transform: translate3d(2px, -2px, 0) rotate(22deg) scale(1)}
+  48% {opacity: .22; transform: translate3d(7px, 4px, 0) rotate(36deg) scale(.62)}
+  70% {opacity: 0; transform: translate3d(4px, 8px, 0) rotate(50deg) scale(.4)}
+}
+
+.neighborhood-gazette .neighborhood-intro {padding-top: 66px}
+.neighborhood-gazette .neighborhood-intro-heading {margin: 38px 0}
+.neighborhood-intro-heading h2 span,
+.taste-heading h2 span,
+.visit-guide h2 span,
+.gazette-feed-heading h2 span {color: #376958}
+.neighborhood-gazette .discovery-glass-panels {
+  gap: 14px;
+  border: 0;
+}
+.neighborhood-gazette .discovery-glass-card {
+  min-height: 0;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: #e8eee6;
+}
+.neighborhood-gazette .discovery-glass-card:nth-child(2) {background: #cddfd8}
+.neighborhood-gazette .discovery-glass-card:nth-child(3) {background: #e0e2d1}
+.taste-grid .taste-card {border-radius: 18px; border-color: var(--border)}
+.taste-grid .taste-coffee {background: #e4eadc}
+.taste-grid .taste-book {background: #ceddda}
+.taste-grid .taste-craft {background: #e3e3d2}
+.taste-grid .taste-card:hover {border-color: var(--green)}
+
+.neighborhood-gazette .gazette-grid {gap: 28px}
+.neighborhood-gazette .gazette-grid .gem-card {
+  position: relative;
+  padding: 10px;
+  background: #e9eee8;
+  border: 1px solid #b6c8bf;
+  border-radius: 24px;
+  min-width: 0;
+}
+.neighborhood-gazette .gazette-grid .gem-card:nth-child(even) {margin-top: 62px}
+.story-photo {
+  overflow: hidden;
+  border-radius: 16px;
+  aspect-ratio: 5 / 4;
+  background: #c6d9cf;
+}
+.gem-card:nth-child(even) .story-photo {aspect-ratio: 4 / 4.6}
+.story-photo > img, .story-photo > .shop-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.story-photo > .shop-art {display: grid; min-height: 0}
+.story-photo .shop-mark {width: 82px; height: 82px}
+[data-editorial-motion="on"] .story-photo > img {transition: transform .75s cubic-bezier(.2,.65,.25,1)}
+@media (hover: hover) and (pointer: fine) {
+  [data-editorial-motion="on"] .story-link:hover > .story-photo > img {transform: scale(1.058)}
+}
+.gazette-grid .gem-card .story-link .story-content {padding: 15px 12px 4px}
+.neighborhood-gazette .gazette-grid .gem-card .gem-actions {
+  margin: 12px 12px 5px;
+  padding-top: 12px;
+}
+.story-save {
+  position: absolute;
+  z-index: 1;
+  inset: 20px 20px auto auto;
+  padding: 8px 16px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid #689687;
+  color: #f5fff9;
+  background: #23594a;
+  box-shadow: 0 4px 14px #13292252;
+  font-size: 14px;
+  font-weight: 700;
+}
+.story-save:hover {background: #174637}
+.story-save[aria-pressed="true"] {background: #ebf3e9; color: #1a4b3c}
+.story-save-count {align-self: center; color: var(--muted); font-size: 13px}
+
+.map-explorer .map-results-list,
+.map-explorer .map-shop-panel {background: var(--card)}
+.activity-overview > .activity-section {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 18px;
+  padding: 20px;
+}
+@media (max-width: 720px) {
+  .gem-cover .night-cover-inner {padding: 85px 0 18px; min-height: max(570px, calc(100svh - 58px))}
+  .gem-cover .night-cover-main {display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; padding: 18px 0 24px}
+  .gem-cover::after {
+    background: linear-gradient(180deg, #081520db 0%, #0815203f 25%, #08152012 40%, #081520d9 63%, #081520fd 100%);
+  }
+  .gem-cover-art img {object-position: 66% 43%}
+  .sparkle-1 {left: 36%; top: 33%}
+  .sparkle-2 {left: 67%; top: 40%}
+  .sparkle-3 {left: 79%; top: 28%}
+  .sparkle-4 {left: 24%; top: 39%}
+  .sparkle-5 {left: 60%; top: 23%}
+  .gem-cover h1 {font-size: clamp(52px, 13vw, 78px)}
+  .gem-cover .night-cover-story {margin-top: 12px}
+  .gem-cover .night-lead {font-size: 25px}
+  .gem-cover .night-description {margin-top: 9px; max-width: none; font-size: 14px}
+  .gem-cover-actions {margin-top: 15px}
+  .neighborhood-gazette .neighborhood-intro {padding-top: 36px}
+  .neighborhood-gazette .neighborhood-intro-heading {margin: 25px 0}
+  .neighborhood-gazette .discovery-glass-card {padding: 18px}
+  .neighborhood-gazette .gazette-grid {gap: 22px}
+  .neighborhood-gazette .gazette-grid .gem-card:nth-child(even) {margin-top: 0}
+  .gem-card:nth-child(even) .story-photo {aspect-ratio: 5 / 4}
+  .activity-overview > .activity-section {padding: 16px}
+}

@@ -1,0 +1,100 @@
+.map-explorer .place-panel {
+  background: #fff;
+  padding: 0;
+  color: #202a2c;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+}
+.place-panel .map-shop-header {padding: 12px 18px 0; margin: 0}
+.place-panel .map-shop-close {
+  border: 0;
+  background: transparent;
+  font-size: 34px;
+  line-height: 1;
+  width: 42px;
+  padding: 0;
+  color: #253b34;
+}
+.map-explorer .place-panel > h2 {
+  margin: 8px 18px 6px;
+  font: 700 29px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;
+  letter-spacing: -.045em;
+}
+.place-meta {font-size: 14px; color: #5e7069; margin: 0 18px}
+.place-panel .map-shop-summary {margin: 8px 18px 20px; color: #596962; font-size: 15px}
+.place-photos {display: flex; gap: 8px; overflow-x: auto; margin: 0 18px; scrollbar-width: thin}
+.place-photos > img, .place-photos > .shop-art {
+  display: block;
+  flex: 0 0 82%;
+  height: 220px;
+  min-width: 0;
+  border-radius: 17px;
+  object-fit: cover;
+}
+.place-photos > :only-child {flex-basis: 100%; width: 100%}
+.place-photos > .shop-art {display: grid}
+.place-actions {display: flex; gap: 8px; padding: 16px 18px 18px; flex-wrap: wrap}
+.place-actions > a, .place-actions > button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  border-radius: 999px;
+  border: 0;
+  background: #e6f2eb;
+  color: #285b4d;
+  font-size: 14px;
+  padding: 10px 15px;
+  text-decoration: none;
+  font-weight: 650;
+}
+.place-actions > a:first-child {background: #2c6855; color: #fff}
+.place-tabs {display: flex; position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid #dfe7e2; overflow-x: auto; scrollbar-width: thin}
+.place-tabs > button {flex: 0 0 auto; min-height: 52px; border: 0; background: transparent; padding: 12px 16px; color: #78817c; font-size: 16px; position: relative; white-space: nowrap}
+.place-tabs > button[aria-pressed=true] {font-weight: 700; color: #245d4b}
+.place-tabs > button[aria-pressed=true]::after {content: ''; position: absolute; height: 3px; left: 25%; right: 25%; bottom: 0; background: #31765d; border-radius: 3px}
+.place-content {padding: 0 18px 26px}
+.place-intro > section {padding: 22px 0; border-bottom: 1px solid #e6ebe8}
+.place-intro h3 {font: 650 16px/1.5 sans-serif; margin: 0 0 8px}
+.place-intro p {font-size: 15px; line-height: 1.75; margin: 0}
+.place-intro .place-note {font-size: 13px; color: #6f7c74; margin-top: 5px}
+.place-info-links {display: grid; gap: 12px; margin-top: 18px}
+.place-info-links button {text-align: left; border: 1px solid #d7e6dd; border-radius: 12px; background: #f2f7f3; padding: 15px; min-height: 72px; display: grid; gap: 5px; color: #254c3d}
+.place-info-links strong {font-size: 16px}
+.place-info-links span {font-size: 14px; color: #627369}
+.place-content .gem-note {border: 0; background: transparent; border-radius: 0; padding: 22px 0 0; margin: 0}
+.place-content .gem-note > h2 {font: 650 20px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif; letter-spacing: -.03em}
+.place-content .no-photo {background: #f1f5f2; border: 0; border-radius: 12px; font-size: 15px; line-height: 1.8; padding: 16px}
+.place-content .access-record img {border-radius: 12px}
+.place-content .access-route {border-radius: 10px}
+.place-content .button {font-size: 14px; min-height: 42px}
+.place-content .button.secondary {border-radius: 999px}
+.place-hours-summary {margin: 8px 18px; font-size: 14px; color: #38614e; line-height: 1.7}
+.business-info {padding: 18px 0}
+.business-info dl {margin: 0}
+.business-info dl > div {display: grid; grid-template-columns: 80px minmax(0,1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border)}
+.business-info dt {font-size: 14px; font-weight: 650; color: #456057}
+.business-info dd {margin: 0; font-size: 15px; line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere}
+.business-info dd a {color: #29654e}
+.business-sample {font-size: 13px; color: #627568; padding: 10px 12px; background: #f1f5ef; border-radius: 8px; margin-bottom: 6px}
+.phone-copy,.place-more {font-size: 14px; border: 1px solid #d2e0d6; background: #f1f7f3; color: #28634b; min-height: 40px; padding: 8px 12px; border-radius: 999px}
+.phone-copy {margin-left: 8px}
+.business-menu {padding: 22px 0}
+.business-menu h3,.business-reviews h3,.place-photo-gallery h3 {font-size: 20px; line-height: 1.5; margin-bottom: 12px}
+.business-menu h3 span {color: #718277; font-size: 16px}
+.business-menu ul {list-style: none; padding: 0; margin: 0}
+.business-menu li {display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); font-size: 15px; line-height: 1.6}
+.business-menu li span {overflow-wrap: anywhere}
+.business-menu li strong {white-space: nowrap}
+.business-editor {margin: 20px 0}
+.business-editor .gem-form {max-width: 100%; min-width: 0}
+.business-editor textarea,.business-editor input {min-width: 0; width: 100%; font-size: 16px}
+.business-reviews {padding: 22px 0}
+.business-reviews article {border-bottom: 1px solid var(--border); padding: 18px 0; font-size: 15px; line-height: 1.8}
+.business-reviews h4 {font-size: 16px; margin: 8px 0}
+.place-photo-gallery {padding: 22px 0}
+.place-photo-gallery img {width: 100%; max-height: 320px; object-fit: contain; border-radius: 12px; margin: 10px 0; background: #edf1ed}
+@media(max-width:400px) {.business-info dl > div {grid-template-columns: 65px minmax(0,1fr); gap: 10px}}
+@media(max-width:900px) {
+  .map-explorer .place-panel {border-radius: 20px 20px 0 0; box-shadow: 0 -4px 20px #193a2710}
+  .place-panel .place-tabs {position: static}
+  .place-photos > img, .place-photos > .shop-art {height: 235px}
+}

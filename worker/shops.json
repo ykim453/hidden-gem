@@ -1,1 +1,44 @@
-[{"id":1,"name":"오후의 온도","category":"카페","district":"연남동","description":"천천히 마시는 커피 한 잔. 산책길에 잠깐 쉬어 갈 수 있는 작은 로스터리예요.","theme":"coffee","benefit":"아메리카노 1,000원 할인"},{"id":2,"name":"초록 한 다발","category":"꽃집","district":"연남동","description":"계절마다 달라지는 꽃을 골라 손에 들기 좋은 작은 다발을 만들어요.","theme":"flowers","benefit":"미니 꽃다발 10% 할인"},{"id":3,"name":"모퉁이 책방","category":"책방","district":"연남동","description":"동네 독립서점이에요. 산책하는 날에 읽기 좋은 책을 골라 두었습니다.","theme":"books","benefit":"도서 구매 시 책갈피 증정"},{"id":4,"name":"작은 결 공방","category":"공방","district":"망원동","description":"흙을 만지고 작은 그릇을 빚는 공방이에요. 처음 오시는 분도 환영합니다.","theme":"studio","benefit":"도자기 체험 10% 할인"}]
+[
+  {
+    "id":2026951475,"name":"전야제","category":"음식점","district":"부평동","theme":"food",
+    "address":"인천 부평구 경원대로1367번길 12 1층",
+    "description":"부평역 근처에서 전과 가정식 백반을 만날 수 있는 식당입니다.",
+    "sourceUrl":"https://map.naver.com/p/entry/place/2026951475","sourceCheckedOn":"2026-11-30",
+    "business":{
+      "hours":"월~토 11:00~24:00 · 라스트오더 23:30\n매주 일요일 휴무\n설·추석 당일과 다음 날 휴무",
+      "directions":"부평역 5번 출구에서 약 351m. 부평역 사거리에서 좌회전한 뒤 북인천우체국 앞 골목으로 들어갑니다.",
+      "phone":"0507-1468-7007","facilities":["포장","단체 이용 가능","예약","무선 인터넷","간편결제"],
+      "menu":[{"name":"육전&파무침","price":20000},{"name":"맵닭","price":18000},{"name":"얼큰순두부","price":13000},{"name":"점심 가정식 백반","price":9000}]
+    }
+  },
+  {
+    "id":1418825189,"name":"진수선실","category":"옷수선","district":"구월동","theme":"sewing",
+    "address":"인천 남동구 예술로 198 1층 97호 (CGV건물 지상1층)",
+    "description":"예술회관역 가까이, CGV 건물 1층에 있는 옷수선 가게입니다.",
+    "sourceUrl":"https://map.naver.com/p/entry/place/1418825189","sourceCheckedOn":"2026-11-30",
+    "business":{
+      "hours":"매일 10:30~20:00\n매달 셋째 화요일 정기 휴무",
+      "directions":"예술회관역 1번 출구에서 약 108m. 홈플러스 입구가 아닌 CGV 건물 오른쪽 입구로 들어갑니다.",
+      "phone":"010-5169-0520","facilities":["주차"],"menu":[]
+    }
+  },
+  {
+    "id":1732008617,"name":"한뼘서점","category":"책방","district":"횡성읍","theme":"reading",
+    "address":"강원 횡성군 횡성읍 삼일로 60 (1층 좌측)",
+    "description":"횡성읍 삼일로에 있는 작은 서점입니다. 운영시간과 판매 도서는 방문 전에 확인해 주세요.",
+    "sourceUrl":"https://map.naver.com/p/entry/place/1732008617","sourceCheckedOn":"2026-11-30",
+    "business":{"hours":"","directions":"삼일로 60 건물 1층 좌측에 있습니다.","phone":"","facilities":[],"menu":[]}
+  },
+  {
+    "id":2091688571,"name":"커피퐁당","category":"카페","district":"만수동","theme":"coffee",
+    "address":"인천 남동구 장승남로47번길 32-8 1층",
+    "description":"남동구청역에서 걸어갈 수 있는 동네 카페입니다. 케냐 AA 아메리카노를 판매합니다.",
+    "sourceUrl":"https://map.naver.com/p/entry/place/2091688571","sourceCheckedOn":"2026-11-30",
+    "business":{
+      "hours":"월~토 09:00~21:00\n일요일 09:00~17:00",
+      "directions":"남동구청역 3번 출구에서 약 536m. 장승남로47번길 32-8 건물 1층에 있습니다.",
+      "phone":"0507-1453-2025","facilities":["단체 이용 가능","남녀 화장실 구분","간편결제","주차"],
+      "menu":[{"name":"케냐 AA 아메리카노","price":3000}]
+    }
+  }
+]

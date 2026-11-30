@@ -1,0 +1,24 @@
+/* 가게 상세의 위치 지도와 지도 서비스 연결 */
+.gem-profile>.shop-location{padding:clamp(18px,3vw,28px);border:1px solid var(--border);margin:20px 0;scroll-margin-top:20px}
+.location-heading{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:20px}
+.location-heading .section-kicker{margin-bottom:6px}
+.location-heading h2{font-weight:500;margin:0}
+.location-pin{width:29px;height:34px;color:var(--green);flex:none}
+.location-address{display:grid;gap:5px;margin-bottom:12px}
+.location-address>span{font-size:14px;color:var(--muted)}
+.location-address>p{font-size:18px;color:var(--ink);font-weight:600;user-select:all;line-height:1.6}
+.location-note{font-size:14px;line-height:1.75;color:var(--muted);margin-bottom:18px}
+.location-map{overflow:hidden;border:1px solid var(--border);border-radius:10px;background:var(--sage);height:350px}
+.location-map iframe{display:block;width:100%;height:100%;border:0}
+.location-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:17px}
+.location-actions .button{font-size:14px;min-height:44px;text-decoration:none}
+.location-actions .location-naver{background:var(--green);color:#fff;border:1px solid var(--green)}
+.location-fallback{font-size:13px;color:var(--muted);line-height:1.7;margin-top:12px}
+.location-copy-status{font-size:14px;color:var(--green);margin-top:12px}
+@media(max-width:720px){
+  .gem-profile>.shop-location{padding:16px;margin:16px 0}
+  .location-map{height:280px}
+  .location-actions{gap:8px}
+  .location-actions .button{padding:9px 13px}
+  .location-address>p{font-size:16px}
+}

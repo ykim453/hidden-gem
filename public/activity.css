@@ -1,0 +1,56 @@
+/* Shared discovery and activity controls beneath the site navigation. */
+.view-switcher {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+  margin:14px 0 4px;
+}
+.view-switcher button {
+  border:0;
+  border-bottom:2px solid transparent;
+  border-radius:0;
+  background:transparent;
+  color:var(--muted);
+  font-size:.94rem;
+  padding:8px 12px;
+  min-height:44px;
+}
+.view-switcher button[aria-pressed=true] {
+  border-color:var(--green);
+  color:var(--green);
+  font-weight:700;
+}
+.activity-page {margin-top:24px}
+.activity-page>h1 {padding-bottom:12px;border-bottom:1px solid var(--green)}
+.activity-section {margin:20px 0 34px}
+.activity-section>h2 {margin:0 0 14px}
+.activity-section .swaps-list {margin-top:14px}
+.activity-page strong {overflow-wrap:anywhere}
+.shop-section h1 {font-family:var(--serif);font-size:clamp(30px,5vw,48px);margin:0}
+.coupon-offer+.coupon-offer {border-top:1px solid var(--border);padding-top:14px}
+.coupon-offer>p {margin:4px 0 10px}
+.activity-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 30px;
+}
+.activity-overview > .activity-section {min-width: 0}
+.activity-visit-intro {margin-bottom: 14px; color: var(--muted)}
+.activity-visit .field {min-width: 0}
+.activity-visit select {width: 100%; min-width: 0; max-width: 100%}
+.activity-visit .access-record {grid-template-columns: minmax(0, 1fr)}
+.activity-visit > .button.text {margin-top: 10px}
+.activity-overview .gem-note .button.text {margin-top: 8px}
+#activity-visit-title {scroll-margin-top: 20px}
+@media(max-width:720px) {
+  .activity-overview {grid-template-columns: minmax(0, 1fr); gap: 0}
+}
+@media(max-width:580px) {
+  .shop-section .section-head {display:block}
+  .shop-section .filters {margin-top:12px}
+  .view-switcher {gap:2px;margin-top:8px}
+  .view-switcher button {padding-inline:9px}
+  .discovery {margin-top:8px}
+}

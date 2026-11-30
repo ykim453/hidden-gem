@@ -32,7 +32,7 @@ http.createServer(async(req,res)=>{
     const parts=[];let bytes=0;
     for await(const chunk of req){bytes+=chunk.length;if(bytes>200000){res.writeHead(413).end();return;}parts.push(chunk);}
     const request=new Request('http://localhost:'+port+req.url,{method:req.method,headers:req.headers,body:parts.length?Buffer.concat(parts):undefined});
-    const response=await worker.fetch(request,{DB});
+    const response=await worker.fetch(request,{DB,GEM_ADMIN_APPROVAL_HASH:process.env.GEM_ADMIN_APPROVAL_HASH});
     for(const [key,value] of response.headers)if(key!=='set-cookie')res.setHeader(key,value);
     const cookies=response.headers.getSetCookie();if(cookies.length)res.setHeader('Set-Cookie',cookies);
     res.writeHead(response.status);res.end(Buffer.from(await response.arrayBuffer()));

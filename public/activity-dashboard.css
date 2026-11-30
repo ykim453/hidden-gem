@@ -1,0 +1,84 @@
+/* My Activity: personal records, with a single place to write field reports. */
+.activity-page > h1 {font-size:clamp(2.1rem,5vw,3.6rem);margin:0 0 28px;padding-bottom:20px}
+.activity-dashboard {display:grid;gap:24px;margin:0 0 64px;min-width:0}
+.activity-profile {display:flex;justify-content:space-between;align-items:center;gap:24px;padding:32px;border:1px solid #b3c2b9;border-radius:24px;background:linear-gradient(120deg,#cedbd2,#e5e9dc)}
+.activity-profile-label {font-size:.875rem;letter-spacing:.12em;color:#375950;font-weight:700;margin:0 0 12px}
+.activity-profile h2 {font-family:var(--serif);font-size:clamp(1.6rem,3vw,2.3rem);margin:0 0 10px;color:#193c39}
+.activity-profile p:last-child {margin:0;line-height:1.7}
+.activity-profile .button {flex-shrink:0;border-radius:28px;background:#f3f5ed}
+.activity-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.activity-metrics button {text-align:left;padding:22px;border:1px solid #b8c8bd;border-radius:18px;background:#eaf0e8;color:#193b38;min-height:112px;transition:background .2s,border-color .2s}
+.activity-metrics button[aria-pressed=true] {background:#d0e0d5;border-color:#426f60}
+.activity-metrics span {display:block;font-size:.9375rem;margin-bottom:14px}
+.activity-metrics strong {font-size:2rem;font-weight:500;line-height:1}
+.activity-metrics small {font-size:.875rem;font-weight:400}
+.activity-view-tabs {display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;border-bottom:1px solid #b4c6b8}
+.activity-view-tabs button {flex-shrink:0;min-height:44px;padding:10px 17px;font-size:1rem;border:1px solid transparent;border-radius:24px;background:transparent;color:#355c52}
+.activity-view-tabs button[aria-pressed=true] {background:#23483e;color:#fff;border-color:#23483e}
+.activity-content {padding:30px;border:1px solid #b8c8bd;border-radius:24px;background:#edf2e9;min-width:0}
+.activity-content > h2 {font-family:var(--serif);font-size:1.8rem;margin:0 0 24px;scroll-margin-top:24px}
+.activity-empty {padding:24px;border:1px dashed #a7bcac;border-radius:16px;background:#e5ede2;line-height:1.8}
+.activity-empty p {margin:0 0 16px}
+.activity-shop-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.activity-shop-card {display:flex;align-items:center;gap:18px;text-align:left;border:1px solid #bbcbbd;background:#f5f7f0;border-radius:18px;padding:12px;color:#1c3f38;min-width:0}
+.activity-shop-card > img,.activity-shop-card > .shop-art {width:104px;height:112px;flex-shrink:0;border-radius:12px;object-fit:cover;min-height:0;aspect-ratio:auto}
+.activity-shop-card small {display:block;color:#4c6b60;margin-bottom:12px;font-size:.875rem}
+.activity-shop-card strong {font-size:1.2rem}
+.activity-record-list {display:grid;gap:16px}
+.activity-record-list article {border:1px solid #b6c8b9;border-radius:16px;padding:22px;background:#f4f7ee}
+.activity-record-list h3 {font-family:var(--serif);font-size:1.5rem;margin:0 0 12px}
+.activity-record-list p {line-height:1.8;white-space:pre-wrap}
+.activity-record-list small {display:block;font-size:.875rem;line-height:1.7;color:#49655b}
+.activity-record-list .button {margin-top:12px}
+.activity-report-intro {padding:24px;border-radius:16px;background:#dce7dd;margin-bottom:24px}
+.activity-report-intro h3 {font-family:var(--serif);font-size:1.8rem;line-height:1.5;margin:0 0 16px}
+.activity-report-intro p:last-child {margin:0;line-height:1.8}
+.activity-visit > .entrance {margin:24px 0 0;padding:24px;border-radius:18px;background:#e2eadf}
+.activity-visit .gem-form {margin-top:0;border:0;padding:0;background:transparent}
+.activity-visit .gem-form input,.activity-visit .gem-form select,.activity-visit .gem-form textarea {font-size:1rem;width:100%;max-width:100%;min-width:0;background:#f8faf3;color:#1d3d37}
+.activity-visit .gem-form input[type=file] {padding:12px;min-height:52px}
+.access-evidence-fields,.access-observations {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.access-evidence-fields .field,.access-observations .field {margin:0}
+.access-observations {margin:24px 0;padding:20px;border:1px solid #aec3b2;border-radius:14px}
+.access-observations legend {font-size:1rem;padding:0 6px;font-weight:700}
+.access-form-note {font-size:1rem;line-height:1.8;margin:0 0 24px;color:#426052}
+.activity-content .access-route {margin-top:24px;border-radius:14px}
+.activity-content .activity-section {margin:0}
+.activity-content .wallet-ticket {border-radius:18px}
+.business-source {display:grid;gap:8px;margin-top:18px;font-size:1rem;line-height:1.7}
+.business-source a {text-decoration:underline;text-underline-offset:4px;color:#2d6456}
+.business-source small {font-size:.875rem;color:#52695d}
+/* Participation copy follows the gemstone cover's night palette. */
+.participation {position:relative;display:grid;grid-template-columns:1.2fr 1fr;gap:60px;padding:clamp(28px,5vw,64px);width:min(1200px,calc(100% - 112px));margin:72px auto;border:1px solid #5a655b;border-radius:28px;background:radial-gradient(ellipse at 100% 0,#2d4550 0,transparent 55%),linear-gradient(125deg,#1c2d38,#101e2b);color:#edf1df;overflow:hidden}
+.participation h2,.participation h3 {font-family:var(--serif);color:#f1f2e5;line-height:1.4}
+.participation h2 {font-size:clamp(2rem,4vw,3.5rem);margin:14px 0 24px;letter-spacing:-.035em}
+.participation h3 {font-size:1.75rem;margin:0 0 20px}
+.participation p {line-height:1.9;color:#cbd8cf;max-width:560px;font-size:1rem}
+.participation-kicker {font-size:.875rem!important;letter-spacing:.12em;color:#f2c56f!important}
+.participation .button {border-radius:28px;min-height:48px;margin-top:20px;padding:13px 22px;background:#f1bd62;color:#172a30;border-color:#f1bd62;font-size:1rem;font-weight:700}
+.participation .button.secondary {background:transparent;color:#e3ece1;border-color:#8a9e8c}
+.participation-evidence {border-left:1px solid #516361;padding-left:40px;position:relative;align-self:center}
+.participation-evidence ul {margin:20px 0;padding-left:20px;line-height:2;color:#d1dcd3;font-size:1rem}
+.participation-gem {position:absolute;right:0;top:-35px;font-size:3.5rem;color:#e9bd6e;animation:participation-twinkle 4s ease-in-out infinite}
+@keyframes participation-twinkle {0%,100%{opacity:.45;transform:scale(.9) rotate(-8deg)}50%{opacity:1;transform:scale(1.07) rotate(8deg)}}
+.taste-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.taste-food {background:linear-gradient(125deg,#e7dfce,#c8d4c2)}
+@media(max-width:720px) {
+  .activity-dashboard {gap:18px}.activity-profile {display:block;padding:24px}.activity-profile .button {margin-top:22px}
+  .activity-metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.activity-metrics button {padding:18px;min-height:108px}
+  .activity-content {padding:20px 16px}.activity-shop-grid {grid-template-columns:minmax(0,1fr)}
+  .activity-view-tabs {margin-right:-8px}.activity-profile h2 {overflow-wrap:anywhere}
+  .activity-visit > .entrance {padding:18px 12px}.activity-report-intro {padding:18px}
+  .access-evidence-fields,.access-observations {grid-template-columns:minmax(0,1fr)}
+  .participation {grid-template-columns:minmax(0,1fr);gap:36px;width:calc(100% - 36px);margin:48px auto}
+  .participation-evidence {border-left:0;border-top:1px solid #516361;padding:28px 0 0}
+  .participation-gem {top:10px;font-size:2rem}.participation h3 {padding-right:30px;font-size:1.5rem}
+  .participation .button {max-width:100%;white-space:normal}
+  .taste-grid {grid-template-columns:minmax(0,1fr)}
+  .gem-cover-art img {height:72%;object-position:100% 45%}
+  .gem-cover .sparkle-1 {left:64%;top:39%}
+  .gem-cover .sparkle-2 {left:69%;top:37%}
+  .gem-cover .sparkle-3 {left:48%;top:27%}
+  .gem-cover .sparkle-4,.gem-cover .sparkle-5 {display:none}
+}
+@media(prefers-reduced-motion:reduce) {.participation-gem {animation:none}}

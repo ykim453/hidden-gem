@@ -1,0 +1,157 @@
+/* Shared shell and account pages, in the same palette as the neighborhood feed. */
+:root {
+  --paper:#f7f5ed;
+  --ink:#203f32;
+  --green:#234b3c;
+  --muted:#58675a;
+  --border:#d6dbcd;
+  --card:#fffef9;
+  --soft-green:#e9efe3;
+  --serif:"Nanum Myeongjo","Noto Serif CJK KR","AppleMyungjo",Batang,"바탕",Georgia,serif;
+}
+body {background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:break-word}
+.shell {width:min(1180px,calc(100% - 80px));max-width:1180px}
+.topbar {background:#fffdf6;border:0;border-bottom:1px solid var(--border)}
+.nav-wrap {
+  display:grid;grid-template-columns:1fr auto auto;align-items:center;
+  gap:clamp(20px,3vw,45px);min-height:76px;
+}
+.brand {
+  justify-self:start;gap:11px;line-height:1.12;font-family:var(--serif);
+  color:var(--green);font-weight:700;font-size:clamp(28px,3vw,36px);letter-spacing:-.075em;
+}
+.brand .brand-stone {
+  flex:none;width:30px;height:29px;background:#366c54;
+  border-radius:0;clip-path:polygon(25% 0,76% 0,100% 34%,50% 100%,0 34%);
+  position:relative;
+}
+.brand-stone::before,.brand-stone::after {content:"";position:absolute;inset:0}
+.brand-stone::before {
+  background:#8aa17c;
+  clip-path:polygon(25% 0,40% 35%,50% 100%,0 34%);
+}
+.brand-stone::after {
+  background:#233f32;
+  clip-path:polygon(76% 0,62% 35%,50% 100%,100% 34%);
+}
+.primary-nav {display:flex;align-items:center;gap:8px}
+.primary-nav button {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;border:0;border-radius:24px;padding:9px 16px;
+  color:var(--muted);font-size:.96rem;font-weight:650;
+}
+.primary-nav .active,.primary-nav button:hover {
+  background:var(--soft-green);color:var(--green);box-shadow:none;
+}
+.nav-symbol {box-sizing:border-box;position:relative;display:block;width:17px;height:17px;color:currentColor}
+.nav-symbol.feed {border:1.7px solid currentColor;border-radius:50%}
+.nav-symbol.feed::after {content:"";position:absolute;inset:2px;background:currentColor;clip-path:polygon(82% 13%,59% 60%,17% 88%,39% 42%)}
+.nav-symbol.activity {border:1.7px solid currentColor;border-radius:3px;height:14px}
+.nav-symbol.activity::after {content:"";display:block;position:absolute;left:3px;right:3px;top:4px;border-top:1.5px solid currentColor}
+.button {border-radius:999px;min-height:44px;padding:9px 18px}
+.button.primary {background:var(--green);color:#fffef8}
+.button.secondary,.button.account {background:transparent;border:1px solid #a5b2a2;color:var(--green)}
+.button.account {min-width:78px;justify-self:end}
+.button.text {padding-inline:4px;border-radius:4px}
+.room-invite {color:var(--muted);border-color:var(--border);padding-block:18px}
+.view-switcher {margin:17px 0 9px;gap:6px}
+.view-switcher button {border-radius:22px;border:1px solid transparent;color:var(--muted);padding:8px 15px;min-height:44px}
+.view-switcher button:hover {background:#eef1e7}
+.view-switcher button[aria-pressed=true] {color:var(--green);border-color:#c4d1bd;background:var(--soft-green)}
+.gem-profile {max-width:780px;margin:32px auto 48px}
+.gem-profile>h1 {font-size:clamp(38px,5vw,62px);color:var(--ink)}
+.gem-profile h2,.activity-section h3,.shop-section h1 {font-family:var(--serif);color:var(--ink);letter-spacing:-.045em}
+.gem-profile>.eyebrow,.shop-visit-links .muted {color:var(--muted)}
+.gem-profile>.button.text:first-child {color:var(--muted);font-size:.92rem}
+.gem-profile>.button.text:first-child::before {content:"←";margin-right:8px}
+.gem-profile>.gem-note,.gem-profile>.gem-form,.gem-profile .coupon-shortcut,
+.account-panel,.page.detail,.swap-card {border-color:var(--border)}
+.gem-profile>.gem-note,.gem-form,.account-panel,.page.detail,.swap-card {
+  border-radius:20px;background:var(--card);
+}
+.gem-profile article.gem-note,.gem-profile .gem-form,.account-panel,.page.detail,.swap-card {
+  padding:clamp(17px,3vw,28px);
+}
+.gem-profile .note-img {border-radius:14px;max-height:360px}
+.gem-profile>.entrance,.gem-profile>.partner-coupons {
+  padding:clamp(18px,3vw,28px);border:1px solid var(--border);margin:20px 0;
+}
+.gem-profile>.entrance {background:#fffef9}
+.access-record {margin-top:13px;gap:18px;padding-top:16px}
+.access-record img {border-radius:12px;background:#eeeeE4}
+.observed-date,.gem-profile .no-photo {background:var(--soft-green);color:var(--ink);border-radius:9px}
+.observed-date {padding:10px 12px}
+.observed-date time {font-size:clamp(17px,2.2vw,21px)}
+.gem-profile .no-photo {border:0;line-height:1.65}
+.gem-profile>.partner-coupons {background:#edf2e7}
+.partner-coupons:focus {outline-offset:4px}
+.coupon-offer:not(:first-of-type) {border-top:1px dashed #afbfaa}
+.coupon-offer>.button.text {font-size:1.08rem}
+.account-panel {max-width:780px;margin:22px auto}
+.account-panel details {margin-block:14px}
+.account-panel input {max-width:100%;box-sizing:border-box}
+.activity-page>h1 {border-bottom:1px solid var(--border);padding-bottom:16px}
+.activity-page>.view-switcher {margin:16px 0}
+.activity-section>.gem-note {padding:20px;border-color:var(--border);border-radius:16px;background:var(--card)}
+.activity-section .wallet-ticket {
+  overflow:hidden;border:1px solid #bdccba;border-radius:18px;padding:0;
+  margin:14px 0;background:var(--card);
+}
+.wallet-ticket h3 {font-size:clamp(23px,3.4vw,32px);line-height:1.45;padding:20px 22px 0;margin:0}
+.wallet-ticket>p {color:var(--muted);font-size:1rem;padding:0 22px 18px;margin:4px 0 0}
+.wallet-ticket .ticket-stub {
+  position:relative;border-top:1px dashed #aabb9e;background:#edf1e4;margin:0;
+  display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;
+  gap:5px 12px;padding:14px 22px;
+}
+.ticket-stub::before,.ticket-stub::after {
+  content:"";position:absolute;top:-7px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:1px solid #bdccba;
+}
+.ticket-stub::before {left:-8px}.ticket-stub::after {right:-8px}
+.ticket-stub span {font-size:.87rem;color:var(--muted)}
+.ticket-stub strong {font-family:ui-monospace,monospace;font-size:1.07rem;letter-spacing:.04em;color:var(--green);user-select:all}
+.spent .ticket-stub {background:#efeee7}
+.spent .ticket-stub strong {font-family:inherit;letter-spacing:0;color:var(--muted)}
+.coupon-preview,.exchange-grid div,.issued-code {background:var(--soft-green)}
+.badge.accepted,.badge.completed {color:var(--green);background:var(--soft-green)}
+.field :is(input,textarea,select) {background:#fffef9;border-color:#b9c5b4;border-radius:9px}
+.shop-section {margin-top:20px}
+.shop-section .shop-card {border:1px solid var(--border);border-radius:18px;background:var(--card)}
+.shop-section .shop-card:hover {box-shadow:0 6px 15px #263c2710}
+.shop-section .shop-art {height:auto;aspect-ratio:5/3}
+.shop-section .shop-content {padding:15px 18px 19px}
+.shop-section h3 {font-family:var(--serif)}
+@media(max-width:800px) {
+  .shell {width:calc(100% - 44px)}
+}
+@media(max-width:580px) {
+  .shell {width:calc(100% - 32px)}
+  body {padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+  .nav-wrap {display:flex;min-height:62px}
+  .brand {font-size:27px;gap:8px}.brand .brand-stone {width:23px;height:23px}
+  .button.account {min-width:62px;padding:6px 13px;font-size:.88rem}
+  .nav-wrap .primary-nav {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;gap:0;z-index:6;
+    background:#fffdf7;border-top:1px solid #ccd4c6;
+    padding:5px 14px calc(5px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -3px 14px #233b2410;
+  }
+  .primary-nav button {
+    flex-direction:column;gap:3px;padding:5px 2px;
+    min-height:49px;
+  }
+  .nav-wrap .primary-nav button {font-size:12px}
+  .primary-nav button.active {background:var(--soft-green);border-radius:12px}
+  .view-switcher {margin:10px 0 6px}
+  .view-switcher button {padding:6px 12px;font-size:.9rem}
+  .gem-profile {margin:16px auto 30px}
+  .gem-profile>.entrance,.gem-profile>.partner-coupons {padding:16px;margin:16px 0}
+  .shop-section .shop-content {padding:11px 12px 15px}
+  .shop-section .section-head .filters {gap:12px}
+  .shop-section .filters select {max-width:100%}
+  .shop-section .shop-card {border-radius:13px}
+  .wallet-ticket h3 {padding:16px 16px 0}
+  .wallet-ticket>p {padding:0 16px 15px}
+  .wallet-ticket .ticket-stub {padding:12px 16px}
+}

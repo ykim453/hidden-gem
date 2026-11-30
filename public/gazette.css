@@ -1,0 +1,213 @@
+/* 발견 피드의 골목 표지와 주민 추천 편집면 */
+.neighborhood-gazette {
+  margin:16px 0 48px;
+}
+.gazette-cover {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  display:flex;
+  align-items:flex-end;
+  min-height:clamp(290px,32vw,408px);
+  border-radius:18px;
+  background:#284537;
+  color:#fffdf4;
+}
+.gazette-cover-photo,
+.gazette-cover::after {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+.gazette-cover-photo {
+  z-index:-2;
+  object-fit:cover;
+  object-position:50% 54%;
+}
+.gazette-cover::after {
+  content:'';
+  z-index:-1;
+  background:linear-gradient(90deg,rgba(12,32,23,.82),rgba(13,30,20,.52) 31%,rgba(13,30,20,.04) 77%);
+}
+.gazette-cover-copy {
+  padding:clamp(28px,4.3vw,62px);
+}
+.gazette-cover h1 {
+  color:inherit;
+  margin:0 0 22px;
+  font-family:var(--serif);
+  font-weight:700;
+  font-size:clamp(42px,5.15vw,78px);
+  line-height:1.12;
+  letter-spacing:-.055em;
+  word-break:keep-all;
+  text-shadow:0 2px 12px #152b1d66;
+}
+.gazette-cover h1 span {
+  display:block;
+}
+.gazette-browse {
+  display:inline-flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  padding:9px 17px;
+  min-height:44px;
+  border:1px solid #fffdf4;
+  border-radius:99px;
+  background:#fffdf4;
+  color:#214539;
+  font-size:14px;
+  font-weight:700;
+}
+.gazette-browse:hover {
+  background:#e9efe3;
+}
+.gazette-browse:focus-visible {
+  outline:3px solid white!important;
+  outline-offset:4px;
+}
+.gazette-feed-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  margin-top:clamp(26px,3.5vw,50px);
+}
+.gazette-feed-heading h2 {
+  margin:0;
+  color:var(--ink);
+  font:700 clamp(27px,3.25vw,43px)/1.2 var(--serif);
+  letter-spacing:-.06em;
+  scroll-margin-top:16px;
+}
+.gazette-feed-heading .button.secondary {
+  min-height:44px;
+  padding:8px 15px;
+  background:transparent;
+  color:var(--green);
+  border:1px solid var(--border);
+  border-radius:99px;
+}
+.neighborhood-gazette .feed-tools {
+  margin-bottom:18px;
+  padding:10px 0 11px;
+}
+.neighborhood-gazette .filters-row .react-chip {
+  border-radius:99px;
+}
+.gazette-grid {
+  display:grid;
+  align-items:start;
+  grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);
+  gap:18px clamp(20px,3vw,38px);
+}
+.gazette-grid .gem-card {
+  min-width:0;
+  overflow:hidden;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+}
+.gazette-grid .gem-card:first-child {
+  grid-column:1;
+  grid-row:span 2;
+}
+.gazette-grid .gem-card:first-child .story-link {
+  display:block;
+}
+.gazette-grid .gem-card:first-child .story-link>img,
+.gazette-grid .gem-card:first-child .story-link>.shop-art {
+  display:block;
+  height:auto;
+  aspect-ratio:1.95;
+  object-fit:cover;
+}
+.gazette-grid .gem-card:first-child .story-link>.shop-art {
+  display:grid;
+}
+.gazette-grid .gem-card:first-child .story-content {
+  padding:17px 21px 0;
+}
+.gazette-grid .story-content h3 {
+  margin:5px 0;
+  font-family:var(--serif);
+  color:var(--ink);
+  overflow-wrap:anywhere;
+}
+.gazette-grid .gem-card:first-child .story-content h3 {
+  font-size:clamp(30px,3vw,42px);
+}
+.gazette-grid .story-content .story-quote {
+  margin:6px 0;
+  font:600 clamp(16px,1.55vw,20px)/1.5 var(--serif);
+  color:var(--green);
+}
+.gazette-grid .gem-card .gem-actions {
+  padding:7px 20px 13px;
+  gap:6px;
+}
+.gazette-grid .react-chip {
+  background:transparent;
+  color:var(--green);
+  border:1px solid var(--border);
+  border-radius:99px;
+  padding:7px 11px;
+  font-size:13px;
+}
+.gazette-grid .react-chip[aria-pressed=true] {
+  background:var(--green);
+  border-color:var(--green);
+  color:white;
+}
+.gazette-grid .gem-card:not(:first-child) .story-link {
+  display:grid;
+  grid-template-columns:minmax(75px,30%) minmax(0,1fr);
+  align-items:start;
+  gap:15px;
+  padding:15px 15px 0;
+}
+.gazette-grid .gem-card:not(:first-child) .story-link>img,
+.gazette-grid .gem-card:not(:first-child) .story-link>.shop-art {
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  object-fit:cover;
+  border-radius:8px;
+}
+.gazette-grid .gem-card:not(:first-child) .story-content {
+  padding:2px 0 0;
+}
+.gazette-grid .gem-card:not(:first-child) .story-content h3 {
+  font-size:clamp(23px,2.25vw,30px);
+}
+.gazette-grid .gem-card:not(:first-child) .story-reason {
+  display:none;
+}
+.gazette-grid .gem-card:not(:first-child) .gem-actions {
+  padding-left:15px;
+}
+@media(min-width:721px) {
+  .gazette-grid .gem-card:only-child {
+    grid-column:1/-1;
+    grid-row:auto;
+  }
+  .gazette-grid .gem-card:only-child .story-link {
+    display:grid;
+    grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+    align-items:center;
+  }
+}
+@media(max-width:720px) {
+  .neighborhood-gazette {margin-top:8px}
+  .gazette-cover {min-height:clamp(206px,53vw,270px);border-radius:12px}
+  .gazette-cover-copy {padding:22px}
+  .gazette-cover h1 {font-size:clamp(35px,8.5vw,48px);margin-bottom:14px}
+  .gazette-feed-heading {margin-top:24px}
+  .neighborhood-gazette .feed-tools {margin-bottom:14px}
+  .gazette-grid {grid-template-columns:minmax(0,1fr);gap:14px}
+  .gazette-grid .gem-card:first-child {grid-column:auto;grid-row:auto}
+  .gazette-grid .gem-card:first-child .story-content {padding:15px 16px 0}
+  .gazette-grid .gem-card .gem-actions {padding-left:16px}
+}

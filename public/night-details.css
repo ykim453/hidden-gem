@@ -1,0 +1,215 @@
+/* 가게 방문 정보 · 내 활동 · 지도: 밤의 표지 다음에 이어지는 밝은 편집면 */
+.gem-profile {
+  max-width: 960px;
+  margin: 56px auto 88px;
+}
+.gem-profile > h1 {
+  font-size: clamp(42px, 5.6vw, 76px);
+  line-height: 1.25;
+  font-weight: 400;
+  letter-spacing: -.065em;
+  margin: 12px 0 24px;
+}
+.gem-profile > .eyebrow {font-size: 14px; letter-spacing: .08em; font-weight: 500; margin-top: 28px}
+.gem-profile h2, .account-panel h2 {font-weight: 400; line-height: 1.45}
+.gem-profile > h2 {margin: 54px 0 20px; font-size: clamp(28px, 3.2vw, 40px)}
+.gem-profile .shop-visit-links {gap: 10px 24px; padding-bottom: 28px; border-bottom: 1px solid var(--border)}
+.gem-profile .shop-visit-links > p {flex-basis: 100%; font-size: 16px; line-height: 1.8}
+.gem-profile .coupon-shortcut {font-size: 14px; font-weight: 500; border-color: var(--green)}
+.gem-profile .coupon-shortcut span {display: none}
+.gem-profile > .button.text:first-child {font-size: 14px; letter-spacing: .04em; text-decoration: underline; text-underline-offset: 5px}
+.gem-profile > .gem-note, .gem-profile > .entrance, .gem-profile > .partner-coupons,
+.gem-profile > .shop-location, .gem-profile > article.gem-note {
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 32px 0;
+  margin: 28px 0;
+  overflow: visible;
+}
+.gem-profile > .entrance {border-top: 0; padding-top: 12px}
+.gem-profile > .entrance > h2,
+.gem-profile > .partner-coupons > h2,
+.gem-profile .location-heading h2 {font-size: clamp(27px, 3.1vw, 38px); font-weight: 400}
+.gem-profile .access-record {grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; padding: 24px 0; margin: 12px 0}
+.gem-profile .access-record img {border-radius: 2px; object-fit: contain; height: auto; max-height: 420px; aspect-ratio: 4/3; background: #e7e9e3}
+.gem-profile .observed-date {display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; border-radius: 2px; background: var(--ink); color: #f7f8f2; padding: 14px 16px; font-weight: 500}
+.gem-profile .observed-date > span {font-size: 14px}
+.gem-profile .observed-date time {font: 500 22px/1.5 var(--serif); letter-spacing: .015em; color: #f7f8f2}
+.gem-profile .observation ul {list-style: none; padding: 0; margin: 16px 0; font-size: 15px; line-height: 1.7}
+.gem-profile .observation li {padding: 8px 0; border-bottom: 1px solid var(--border)}
+.gem-profile .observation p {line-height: 1.8; font-size: 14px; color: var(--muted)}
+.gem-profile .no-photo {border-radius: 2px; background: #e9ede7; padding: 22px; font-size: 16px; line-height: 1.9}
+.gem-profile .earlier-reports {margin-bottom: 20px; border-bottom: 1px solid var(--border)}
+.gem-profile .earlier-reports summary {font-weight: 500; font-size: 15px}
+.gem-profile > .partner-coupons {background: #e9ede7; border: 1px solid var(--border); padding: 30px; margin-block: 24px 40px}
+.gem-profile .coupon-offer {padding: 22px 0 0; border-top: 1px solid #cbd4ca; margin-top: 20px}
+.gem-profile .coupon-offer > .button.text {font-family: var(--serif); font-size: 24px; font-weight: 500}
+.gem-profile .coupon-offer > p {font-size: 16px; line-height: 1.8; margin-block: 5px 16px}
+.gem-profile .note-img {border-radius: 2px; object-fit: contain; max-height: 560px; background: #e7e9e3; margin-bottom: 24px}
+.gem-profile article.gem-note > h3 {font-family: var(--serif); font-size: 26px; line-height: 1.6; font-weight: 500}
+.gem-profile article.gem-note > p {font-size: 16px; line-height: 1.9}
+.gem-profile .react-chip {border-radius: 2px; font-size: 14px; min-height: 44px; color: var(--green); border-color: var(--border)}
+.gem-profile .react-chip[aria-pressed=true] {color: #fff; background: var(--green)}
+.gem-profile .location-map {border-radius: 2px; height: 360px}
+.gem-profile .location-address > p {font-weight: 500; font-size: 18px}
+.gem-profile .location-note {font-size: 15px; line-height: 1.8}
+.gem-profile .location-actions {gap: 12px}
+.gem-profile .location-fallback {font-size: 14px}
+
+/* 폼과 버튼은 작은 글씨나 장식으로 위계를 대신하지 않는다. */
+.gem-form, .account-panel, .page.detail, .swap-card {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  box-shadow: none;
+  background: var(--card);
+  padding: clamp(20px, 3vw, 32px);
+}
+.gem-form {gap: 16px}
+.gem-form > h2, .account-panel h2, .page.detail > h1 {font-family: var(--serif); font-weight: 400}
+.gem-form .field, .account-panel .field, .page.detail .field, .shop-section .field {font-size: 14px; font-weight: 500; gap: 8px}
+.gem-form .field :is(input, textarea, select), .account-panel .field :is(input, textarea, select), .page.detail .field :is(input, textarea, select), .shop-section .field select {
+  border-radius: 2px;
+  border-color: #aebcb4;
+  background: #fffefa;
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 46px;
+}
+.gem-profile .button, .gem-form .button, .account-panel .button, .page.detail .button, .swap-card .button {
+  border-radius: 2px;
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 44px;
+  padding: 10px 16px;
+}
+.gem-profile .button.primary, .gem-form .button.primary, .account-panel .button.primary, .page.detail .button.primary, .swap-card .button.primary {background: var(--ink); color: #f9faf4}
+.gem-profile .button.secondary, .gem-form .button.secondary, .account-panel .button.secondary, .page.detail .button.secondary, .swap-card .button.secondary {background: transparent; border-color: #a9b6ad; color: var(--ink)}
+.gem-profile .button.text {padding-inline: 0; color: var(--green)}
+.gem-profile :is(button, a, input, select, textarea, summary):focus-visible,
+.gem-form :is(button, input, select, textarea):focus-visible,
+.account-panel :is(button, input, select, textarea, summary):focus-visible,
+.map-explorer :is(button, a, input, select):focus-visible {outline: 2px solid var(--green); outline-offset: 4px}
+.account-panel {max-width: 850px; margin: 40px auto}
+.account-panel summary {cursor: pointer; min-height: 44px; padding-block: 10px}
+.account-panel p, .page.detail p {line-height: 1.85}
+.page.detail {max-width: 960px; margin-block: 40px 70px}
+.page.detail .shop-art, .coupon-preview, .exchange-grid > div, .issued-code {border-radius: 2px}
+.page.detail .coupon-preview, .exchange-grid > div, .issued-code {background: #e9ede7}
+.swap-card .badge {border-radius: 2px; font-weight: 500; font-size: 13px}
+.swap-card .swap-head h2 {font-family: var(--serif); font-size: 25px; font-weight: 500}
+.swap-card .swap-message {font-size: 16px; line-height: 1.8}
+
+/* 저장한 쿠폰은 읽기 쉬운 날짜와 실제 사용 코드가 중심이다. */
+.activity-page > h1 {border-color: var(--border); padding-bottom: 28px; margin-bottom: 20px}
+.activity-page > .view-switcher {gap: 20px; border-bottom: 1px solid var(--border); margin: 0 0 36px}
+.activity-page > .view-switcher button {border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 14px 0; background: transparent; font-size: 15px; font-weight: 500}
+.activity-page > .view-switcher button[aria-pressed=true] {border-bottom-color: var(--ink); color: var(--ink); background: transparent}
+.activity-section {margin: 28px 0 44px}
+.activity-section > h2 {font-size: 30px; margin-bottom: 24px}
+.activity-section > .gem-note {border-radius: 2px; padding: 24px; line-height: 1.85}
+.activity-section .wallet-ticket {border-color: var(--border); border-radius: 3px; box-shadow: none; margin: 20px 0; padding: 0}
+.activity-section .wallet-ticket h3 {font-weight: 500; font-size: 30px; padding: 26px 28px 0}
+.activity-section .wallet-ticket > p {padding: 8px 28px 24px; font-size: 16px; line-height: 1.8}
+.activity-section .wallet-ticket .ticket-stub {padding: 20px 28px; background: #e4eae4; border-top-color: #aebeb2; gap: 10px 20px}
+.activity-section .ticket-stub span {font-size: 14px; color: var(--ink)}
+.activity-section .ticket-stub strong {font-size: 22px; line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; letter-spacing: .055em}
+.activity-section .spent .ticket-stub {background: #eaece7}
+.activity-section .spent .ticket-stub strong {font-size: 16px; letter-spacing: 0; color: var(--muted)}
+
+/* 전체 가게: 얇은 구분선과 넓은 사진으로 추천 피드의 편집 방식 연결 */
+.shop-section {margin: 48px 0 72px}
+.shop-section .section-head {padding-bottom: 28px; margin-bottom: 28px; border-bottom: 1px solid var(--border); gap: 28px}
+.shop-section h1 {font-weight: 400; font-size: clamp(40px, 5vw, 66px); line-height: 1.3}
+.shop-section .section-head p {font-size: 14px; margin-top: 12px}
+.shop-section .filters {gap: 18px}
+.shop-section .shop-grid {gap: 28px}
+.shop-section .shop-card {border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none}
+.shop-section .shop-card:hover {border-color: var(--green); box-shadow: none}
+.shop-section .shop-art {aspect-ratio: 4/3; border-radius: 2px}
+.shop-section .shop-content {padding: 22px 0 28px}
+.shop-section .shop-content h3 {font-size: 29px; font-weight: 400; margin: 9px 0; line-height: 1.45}
+.shop-section .shop-content .meta {font-size: 13px; font-weight: 500; letter-spacing: .04em}
+.shop-section .shop-content .benefit {font-size: 15px; line-height: 1.8; padding: 0; color: var(--muted)}
+.shop-section .card-arrow {display: none}
+
+/* 지도 검색은 기존 목록/지도 배치를 유지한다. */
+.map-explorer, .map-sidebar, .map-search-panel {background: var(--paper); border-color: var(--border)}
+.map-explorer .map-search-panel {padding: 26px 24px 22px}
+.map-explorer .map-search-panel h1 {font-size: 32px; font-weight: 400}
+.map-explorer .map-search-panel > p {font-size: 14px; color: var(--muted)}
+.map-explorer .map-search-form {border: 1px solid var(--ink); border-radius: 2px; background: var(--card)}
+.map-explorer .map-search-form button {background: var(--ink); font-weight: 500}
+.map-explorer .map-district-field select {border-radius: 2px; border-color: var(--border); background: var(--card); font-size: 15px; min-height: 44px}
+.map-explorer .map-category-chips button {border-radius: 2px; min-height: 44px; background: transparent; border-color: var(--border); color: var(--muted)}
+.map-explorer .map-category-chips button[aria-pressed=true] {background: var(--ink); border-color: var(--ink); color: #fff}
+.map-explorer .map-results-heading {border-color: var(--border)}
+.map-explorer .map-results-heading {padding-inline: 24px}
+.map-explorer .map-results-heading button {font-size: 14px; min-height: 44px}
+.map-explorer .map-results-list {background: var(--card)}
+.map-explorer .map-result {border-bottom-color: var(--border); padding: 22px 20px; gap: 18px}
+.map-explorer .map-result:hover {background: #edf0e9}
+.map-explorer .map-result.is-selected {background: #e4eae4; border-left-color: var(--ink)}
+.map-explorer .map-result-image {border-radius: 2px}
+.map-explorer .map-result-copy > strong {font-family: var(--serif); font-weight: 500; font-size: 22px; color: var(--ink)}
+.map-explorer .map-result-meta, .map-explorer .map-result-reason, .map-explorer .map-result-status {color: var(--muted)}
+.map-explorer .map-result-status {font-size: 13px}
+.map-explorer .map-location-toolbar {border-radius: 2px; border-color: var(--border); background: #fffefaF5; box-shadow: 0 3px 14px #202c3610}
+.map-explorer .map-location-toolbar strong {font-weight: 500; color: var(--ink)}
+.map-explorer .map-selected-card {border-radius: 3px; border-color: var(--border); background: #fffefaf7; box-shadow: 0 5px 24px #202c3617}
+.map-explorer .map-selected-card h2 {font-weight: 400; font-size: 31px}
+.map-explorer .map-selected-card > p {color: var(--muted); font-size: 14px}
+.map-explorer .map-selected-actions button, .map-explorer .map-selected-actions a {border-radius: 2px; min-height: 44px; font-weight: 500}
+.map-explorer .map-selected-actions button {background: var(--ink); border-color: var(--ink)}
+.map-explorer .map-selected-actions a {border-color: #adbbb1; color: var(--ink)}
+.map-explorer .map-empty, .map-explorer .map-results-list > .empty {border-radius: 2px; border-color: var(--border); background: var(--card)}
+
+@media (max-width: 900px) {
+  .shop-section .shop-grid {grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 20px}
+}
+@media (max-width: 720px) {
+  .gem-profile {margin: 28px auto 48px}
+  .gem-profile > h1 {font-size: clamp(38px, 9.5vw, 56px); margin-bottom: 20px}
+  .gem-profile > .eyebrow {margin-top: 22px}
+  .gem-profile .shop-visit-links {padding-bottom: 20px; gap: 8px 20px}
+  .gem-profile > .gem-note, .gem-profile > .entrance, .gem-profile > .shop-location, .gem-profile > article.gem-note {padding: 24px 0; margin: 20px 0}
+  .gem-profile .access-record {grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 0}
+  .gem-profile .access-record img {max-height: 380px; aspect-ratio: 4/3}
+  .gem-profile .observed-date {padding: 14px 16px}
+  .gem-profile .observation ul {margin-top: 12px}
+  .gem-profile > .partner-coupons {padding: 22px 20px; margin-block: 20px 30px}
+  .gem-profile .coupon-offer > .button.text {font-size: 23px}
+  .gem-profile .location-map {height: 290px}
+  .gem-profile .location-address > p {font-size: 16px}
+  .gem-form, .account-panel, .page.detail, .swap-card {padding: 20px 18px}
+  .account-panel {margin: 24px auto}
+  .activity-page > .view-switcher {gap: 16px; margin-bottom: 28px}
+  .activity-page > .view-switcher button {font-size: 14px}
+  .activity-section > h2 {font-size: 28px}
+  .activity-section .wallet-ticket h3 {padding: 22px 20px 0; font-size: 27px}
+  .activity-section .wallet-ticket > p {padding: 8px 20px 22px}
+  .activity-section .wallet-ticket .ticket-stub {padding: 18px 20px}
+  .activity-section .ticket-stub strong {font-size: 20px}
+  .shop-section {margin: 30px 0 48px}
+  .shop-section .section-head {display: block; padding-bottom: 22px}
+  .shop-section .filters {margin-top: 22px; gap: 16px}
+  .shop-section .filters .field {flex: 1; min-width: 0}
+  .shop-section .filters .field select {max-width: 100%}
+  .shop-section .shop-grid {gap: 26px 16px}
+  .shop-section .shop-content {padding: 16px 0 22px}
+  .shop-section .shop-content h3 {font-size: 25px}
+  .shop-section .shop-content .benefit {font-size: 14px}
+  .map-explorer .map-search-panel {padding: 22px 18px 18px}
+  .map-explorer .map-search-panel h1 {font-size: 29px}
+  .map-explorer .map-selected-card {border-radius: 0; box-shadow: none; background: var(--paper); padding: 22px 18px}
+  .map-explorer .map-selected-card h2 {font-size: 28px}
+  .map-explorer .map-results-heading {padding-inline: 18px}
+  .map-explorer .map-result {padding: 20px 18px; gap: 16px}
+}
+@media (max-width: 400px) {
+  .shop-section .shop-grid {grid-template-columns: minmax(0, 1fr)}
+  .activity-page > .view-switcher {gap: 12px}
+  .gem-profile > .partner-coupons {padding: 20px 16px}
+}

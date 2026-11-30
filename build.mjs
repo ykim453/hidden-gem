@@ -1,6 +1,24 @@
 import fs from 'node:fs';
-const files = ['index.html', 'style.css', 'client.js', 'discover.js', 'discover.css', 'vendor/react.js', 'vendor/react-dom.js', 'images/atelier.jpg', 'images/bookshop.jpg', 'vendor/REACT-LICENSE.txt'];
-const assets = Object.fromEntries(files.map(name => ['/' + name, fs.readFileSync('public/' + name).toString('base64')]));
+import path from 'node:path';
+
+function publicAssets(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) return publicAssets(file);
+    if (!entry.isFile() || entry.name.startsWith('.')) return [];
+    const url = '/' + path.relative('public', file).split(path.sep).join('/');
+    return [[url, fs.readFileSync(file).toString('base64')]];
+  });
+}
+
+const assets = Object.fromEntries(publicAssets('public'));
 const shops = JSON.parse(fs.readFileSync('worker/shops.json', 'utf8'));
-fs.mkdirSync('dist/server', {recursive:true});
-fs.writeFileSync('dist/server/index.js', 'const assets = ' + JSON.stringify(assets) + ';\nconst shops = ' + JSON.stringify(shops) + ';\n' + fs.readFileSync('worker/gems.js','utf8') + '\n' + fs.readFileSync('worker/api.js','utf8'));
+const features = ['accounts', 'shops', 'discoveries', 'shop-claims', 'accessibility', 'partnerships', 'coupons'];
+const workerFiles = ['worker/shared/http.js', ...features.map(name => 'worker/features/' + name + '.js'), 'worker/router.js'];
+const worker = [
+  'const assets = ' + JSON.stringify(assets) + ';',
+  'const shops = ' + JSON.stringify(shops) + ';',
+  ...workerFiles.map(file => fs.readFileSync(file, 'utf8'))
+].join('\n\n');
+fs.mkdirSync('dist/server', { recursive: true });
+fs.writeFileSync('dist/server/index.js', worker);
