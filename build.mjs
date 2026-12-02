@@ -13,7 +13,7 @@ function publicAssets(dir) {
 
 const assets = Object.fromEntries(publicAssets('public'));
 const shops = JSON.parse(fs.readFileSync('worker/shops.json', 'utf8'));
-const features = ['accounts', 'shops', 'discoveries', 'shop-claims', 'accessibility', 'partnerships', 'coupons'];
+const features = ['accounts', 'shops', 'discoveries', 'shop-claims', 'accessibility', 'partnerships', 'coupon-loop', 'coupons'];
 const workerFiles = ['worker/shared/http.js', ...features.map(name => 'worker/features/' + name + '.js'), 'worker/router.js'];
 const worker = [
   'const assets = ' + JSON.stringify(assets) + ';',

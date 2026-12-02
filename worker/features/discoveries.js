@@ -7,17 +7,39 @@ async function handleDiscoveries({ db, room, path, write, body, author, user, sh
   const currentShop = catalog.find(s=>s.id===body.shopId);
   const id = Number(body.id);
   if (path==='/api/gems' && !write) {
-    const [posts,reactions,partners,reports,stats] = await Promise.all([
+    const [posts,reactions,partners,reports,stats,shopReactions] = await Promise.all([
       rows('SELECT id,shop_id,nickname,headline,reason,photo,created_at,owner_post,author=? AS mine FROM discoveries WHERE room=? ORDER BY id DESC',author,room),
       rows('SELECT post_id,kind,count(*) AS n,max(actor=?) AS mine FROM discovery_reactions WHERE room=? GROUP BY post_id,kind',author,room),
       rows("SELECT id,sender,receiver FROM proposals WHERE room=? AND status='accepted' AND (used_a=0 OR used_b=0)",room),
-      rows('SELECT r.id,r.shop_id,r.details,r.created_at,r.observed_on,max(c.checked_at) AS last_check,count(c.device) AS checks FROM access_reports r LEFT JOIN access_checks c ON c.report_id=r.id WHERE r.room=? AND r.id=(SELECT max(x.id) FROM access_reports x WHERE x.room=r.room AND x.shop_id=r.shop_id) GROUP BY r.id',room),
-      shop ? stmt("SELECT count(DISTINCT actor) AS total,count(DISTINCT CASE WHEN created_at >= datetime('now','-7 days') THEN actor END) AS week FROM discovery_reactions WHERE room=? AND shop_id=? AND kind='want'",room,shop.id).first() : null
+      rows("SELECT r.id,r.shop_id,r.details,r.created_at,r.observed_on,max(c.checked_at) AS last_check,count(c.device) AS checks FROM access_reports r LEFT JOIN access_checks c ON c.report_id=r.id WHERE r.room=? AND r.id=(SELECT x.id FROM access_reports x WHERE x.room=r.room AND x.shop_id=r.shop_id ORDER BY coalesce(x.observed_on,'') DESC,x.id DESC LIMIT 1) GROUP BY r.id",room),
+      shop ? stmt("SELECT count(DISTINCT actor) AS total,count(DISTINCT CASE WHEN created_at >= datetime('now','-7 days') THEN actor END) AS week FROM discovery_reactions WHERE room=? AND shop_id=? AND kind='want'",room,shop.id).first() : null,
+      rows('SELECT shop_id,kind,count(DISTINCT actor) AS n,max(actor=?) AS mine FROM discovery_reactions WHERE room=? GROUP BY shop_id,kind',author,room)
     ]);
-    return json({posts:posts.concat(catalogPosts).map(p=>{
+    const allPosts=posts.concat(catalogPosts);
+    const groups=new Map();
+    for(const post of allPosts){
+      if(!groups.has(post.shop_id))groups.set(post.shop_id,[]);
+      groups.get(post.shop_id).push(post);
+    }
+    const cards=catalog.filter(s=>groups.has(s.id)).map(s=>{
+      const group=groups.get(s.id),latest=group.find(p=>!p.catalog_post)||group[0];
+      const reaction=kind=>shopReactions.find(r=>r.shop_id===s.id&&r.kind===kind);
+      return {...latest,shop_card:true,photo:group.find(p=>p.photo)?.photo||'',
+        recommendation_count:group.filter(p=>!p.catalog_post).length,
+        want:reaction('want')?.n||0,visited:reaction('visited')?.n||0,
+        saved:!!reaction('want')?.mine,been:!!reaction('visited')?.mine};
+    });
+    return json({cards,demoCouponOffers:getDemoCouponOffers(catalog),posts:allPosts.map(p=>{
       const reaction=k=>reactions.find(r=>r.post_id===p.id && r.kind===k);
       return {...p,want:reaction('want')?.n||0,visited:reaction('visited')?.n||0,saved:!!reaction('want')?.mine,been:!!reaction('visited')?.mine};
     }),partners,access:reports.map(r=>({...r,details:JSON.parse(r.details)})),stats});
+  }
+  if(path==='/api/gems/shop/react' && write){
+    if(!currentShop || !['want','visited'].includes(body.kind) || typeof body.on!=='boolean')return fail('가게와 반응을 확인해 주세요.');
+    if(body.on)await stmt('INSERT OR IGNORE INTO discovery_reactions(room,post_id,actor,kind,shop_id) VALUES(?,?,?,?,?)',
+      room,-9000000000000-currentShop.id,author,body.kind,currentShop.id).run();
+    else await stmt('DELETE FROM discovery_reactions WHERE room=? AND shop_id=? AND actor=? AND kind=?',room,currentShop.id,author,body.kind).run();
+    return json({ok:true});
   }
   if (path==='/api/gems/post' && write) {
     if (!isText(body.headline,65)||!isText(body.reason,500)||(body.photo && !isPhoto(body.photo))) return fail('추천 제목, 이유, 사진을 확인해 주세요.');

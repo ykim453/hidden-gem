@@ -3,6 +3,7 @@ import { api } from '../shared/api.js';
 import { dayKST } from '../shared/dates.js';
 import { AccessReports } from './accessibility.js';
 import { CouponWallet } from './coupons.js';
+import { CouponLoopWallet } from './coupon-loop.js';
 import { ShopArt } from './shops.js';
 
 const activityViews = [
@@ -18,8 +19,8 @@ function ActivityOverview(props) {
   const [ownAccess,setOwnAccess] = useState({userId:null,total:0,items:[],error:'',loading:false});
   const heading = React.useRef(null);
   const userId = session.user?.id;
-  const savedIds = new Set(gems.posts.filter(post=>post.saved).map(post=>post.shop_id));
-  const visitedIds = new Set(gems.posts.filter(post=>post.been).map(post=>post.shop_id));
+  const savedIds = new Set((gems.cards||[]).filter(post=>post.saved).map(post=>post.shop_id));
+  const visitedIds = new Set((gems.cards||[]).filter(post=>post.been).map(post=>post.shop_id));
   const savedShops = shops.filter(shop=>savedIds.has(shop.id));
   const visitedShops = shops.filter(shop=>visitedIds.has(shop.id));
   const ownPosts = gems.posts.filter(post=>post.mine);
@@ -57,7 +58,11 @@ function ActivityOverview(props) {
   }
   function showShopList(items,emptyText) {
     if(!items.length)return h('div',{className:'activity-empty'},
-      h('p',null,emptyText),h(Button,{variant:'secondary',onClick:browseMap},'가게 찾아보기'));
+      h('p',null,emptyText),
+      h('h3',null,'먼저 둘러볼 가게'),
+      h('div',{className:'activity-starters'},shops.filter(s=>s.visitGuide).map(s=>h('button',{type:'button',key:s.id,onClick:()=>selectShop(s)},
+        h('small',null,s.district+' · '+s.category),h('strong',null,s.name),h('span',null,s.visitGuide.highlight)))),
+      h(Button,{variant:'secondary',onClick:browseMap},'지도에서 위치 보기'));
     return h('div',{className:'activity-shop-grid'},items.map(shop=>{
       const photo=gems.posts.find(post=>post.shop_id===shop.id&&post.photo)?.photo;
       return h('button',{key:shop.id,type:'button',className:'activity-shop-card',onClick:()=>selectShop(shop)},
@@ -124,10 +129,10 @@ function ActivityOverview(props) {
         selected?h(AccessReports,{...props,key:selected.id+'-'+writing,shop:selected,embedded:true,startWriting:writing})
           : h('div',{className:'activity-empty'},h('p',null,'가게를 고르면 사진 제보 양식이 열립니다.'),
             h(Button,{variant:'text',onClick:browseMap},'지도에서 가게 찾아보기'))),
-      view==='coupons'&&h(CouponWallet,{
+      view==='coupons'&&h(React.Fragment,null,h(CouponLoopWallet,props),h('h3',null,'실제 매장 제휴 쿠폰'),h(CouponWallet,{
         key:userId,session,onSignIn,busy,onBrowse:browseMap,onVisit:showReport,hideHeading:true,
         shopIds:new Set(shops.map(shop=>shop.id))
-      })));
+      }))));
 }
 
 export {ActivityOverview};

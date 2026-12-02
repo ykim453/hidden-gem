@@ -5,6 +5,13 @@ const accessOptions = {
   order:['직원 주문 가능','키오스크만 있음','모름']
 };
 const routeConditions = ['이 구간에서 계단·턱을 보지 못함','계단 또는 턱이 있음','그 밖의 장애물이 있음','미확인'];
+const facilityOptions={
+  ramp:['경사로 있음','경사로 없음','모름'],
+  door:['자동문','여닫이문','미닫이문','모름'],
+  elevator:['엘리베이터 있음','엘리베이터 없음','1층 매장','모름'],
+  toilet:['장애인 화장실 있음','장애인 화장실 없음','모름'],
+  parking:['장애인 주차구역 있음','장애인 주차구역 없음','모름']
+};
 async function handleAccessibility({ room, path, write, body, device, catalog, stmt, rows }) {
   const currentShop = catalog.find(s=>s.id===body.shopId);
   const id = Number(body.id);
@@ -29,6 +36,18 @@ async function handleAccessibility({ room, path, write, body, device, catalog, s
     for(const [key,values] of Object.entries(accessOptions)){
       if(!values.includes(body[key])) return fail('접근성 항목을 확인해 주세요.');
       details[key]=body[key];
+    }
+    for(const [key,values] of Object.entries(facilityOptions)){
+      const value=body[key]??'모름';
+      if(!values.includes(value))return fail('추가 시설 항목을 확인해 주세요.');
+      details[key]=value;
+    }
+    if(details.threshold==='경사로 있음'&&details.ramp==='경사로 없음')return fail('입구 문턱과 경사로 항목이 서로 달라요. 현장 모습을 다시 확인해 주세요.');
+    if(details.threshold==='경사로 있음'&&details.ramp==='모름')details.ramp='경사로 있음';
+    if(body.doorWidth!==undefined&&body.doorWidth!==''){
+      const width=typeof body.doorWidth==='string'?Number(body.doorWidth):body.doorWidth;
+      if(!Number.isFinite(width)||width<30||width>500)return fail('직접 측정한 출입문 통과 폭을 30~500cm 사이로 입력해 주세요.');
+      details.doorWidth=width;
     }
     const routeCondition = body.routeCondition ?? '미확인';
     const routeFrom = body.routeFrom ?? '';

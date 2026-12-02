@@ -6,10 +6,11 @@ import { Shops } from "./features/shops.js";
 import { MapExplorer } from "./features/map-explorer.js";
 import { StoreRedemption } from "./features/coupons.js";
 import { ActivityOverview } from "./features/activity-overview.js";
+import { BarrierFreePage, NeighborPage } from "./features/visit-tools.js";
 import { DiscoveryFeed, GemProfile } from "./features/discoveries.js";
 import { ShopDetail, PartnershipDashboard } from "./features/partnerships.js";
 
-const tabs = [['feed','발견'],['map','지도'],['activity','내 활동']];
+const tabs = [['feed','발견'],['map','지도'],['neighbor','옆가게'],['access','배리어프리'],['activity','내 활동']];
 const discoveryViews = [['feed','추천 피드'],['shops','가게 찾기']];
 const ownerViews = [['wallet','내 기록'],['partners','내 제휴'],['redeem','매장 사용 확인']];
 
@@ -96,7 +97,7 @@ function App() {
       setActivityView(nextView);
       refreshSession().catch(err => setError(err.message));
     }
-    if (['feed','detail','shops','map'].includes(nextPage)) Promise.all([refreshGems(),refreshShops()]).catch(err=>setError(err.message));
+    if (['feed','detail','shops','map','neighbor','access'].includes(nextPage)) Promise.all([refreshGems(),refreshShops()]).catch(err=>setError(err.message));
     window.scrollTo(0, 0);
   }
 
@@ -141,7 +142,7 @@ function App() {
       h('nav', { className:'primary-nav', 'aria-label': '주 메뉴' }, tabs.map(([key, label]) => h('button', {
         key, type: 'button', className: activeTab === key ? 'active' : '', 'aria-current':activeTab===key?'page':undefined,
         disabled: busy, onClick: () => navigate(key)
-      }, h('span', {className:'nav-symbol '+key, 'aria-hidden':true}), label))),
+      }, h('span', {className:'nav-symbol '+key, 'aria-hidden':true},key==='access'&&h('svg',{viewBox:'0 0 24 24',width:20,height:20,fill:'none',stroke:'currentColor',strokeWidth:1.5},h('circle',{cx:12,cy:4,r:2}),h('path',{d:'M11 8v6h6l3 6M11 11H8a6 6 0 1 0 7 8M11 8l5 2'}))), label))),
       h(Button, { variant: 'account', onClick: signIn, disabled: !ready || busy }, actor || '로그인'))),
     h('main', { className: 'shell', id: 'main' },
       account && h(LoginPanel,{session,recovery,setRecovery,refresh:async()=>{await Promise.all([refreshSession(),refreshShops()]);},run,busy,close:()=>setAccount(false)}),
@@ -153,6 +154,8 @@ function App() {
         listView==='shops' ? h(Shops,{shops,session,selectShop}) : h(DiscoveryFeed,{...shared,active:page==='feed'})),
       ready && activeTab==='map' && h('div',{className:'map-explorer-container',hidden:page!=='map'},
         h(MapExplorer,{...shared,active:page==='map'})),
+      ready && page==='neighbor' && h(NeighborPage,{...shared,onSignIn:signIn}),
+      ready && page==='access' && h(BarrierFreePage,shared),
       ready && page === 'detail' && selected && h(React.Fragment,null,h(GemProfile,{...shared,key:selected.id,shop:selected,onBack:()=>navigate(origin),onError:setError}),h(ShopDetail, {
         key:'proposal-'+selected.id, shop: selected, session, busy,
         onPropose: (shopId, message) => run(async () => {

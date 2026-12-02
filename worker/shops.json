@@ -2,42 +2,66 @@
   {
     "id":2026951475,"name":"전야제","category":"음식점","district":"부평동","theme":"food",
     "address":"인천 부평구 경원대로1367번길 12 1층",
-    "description":"부평역 근처에서 전과 가정식 백반을 만날 수 있는 식당입니다.",
-    "sourceUrl":"https://map.naver.com/p/entry/place/2026951475","sourceCheckedOn":"2026-11-30",
+    "description":"점심에는 가정식 백반, 저녁에는 육전과 파무침을 내는 부평의 전집입니다. 매장 안내에 따르면 입식 테이블은 약 여섯 개이며 포장과 예약이 가능합니다.",
+    "sourceUrl":"https://map.naver.com/p/entry/place/2026951475","sourceCheckedOn":"2026-12-02",
+    "visitGuide":{
+      "purpose":"식사","highlight":"점심 백반부터 저녁 모둠전까지","service":"입식 테이블 약 6개 · 예약·포장 가능","parking":"매장 주차 불가",
+      "filmed":"2026년 6월","streetUrl":"https://viewer.map.naver.com/panorama?id=tGsVfIcBMtW0D4tnAmkFXg&holder=place&heading=52.31&tilt=2.63&fov=90",
+      "entrance":"골목 모퉁이의 흰색 전야제 간판 아래가 입구입니다. 촬영 당시 입구 앞에 입간판이 있고 도로와 매장 앞 바닥 사이에 높이 차가 보입니다.",
+      "scope":"문턱 높이와 경사로 유무는 사진에서 식별하기 어렵습니다.","ask":"입간판을 지나 휠체어가 통과할 폭이 있나요? 입구 턱을 넘는 경사로가 있나요?"
+    },
     "business":{
       "hours":"월~토 11:00~24:00 · 라스트오더 23:30\n매주 일요일 휴무\n설·추석 당일과 다음 날 휴무",
       "directions":"부평역 5번 출구에서 약 351m. 부평역 사거리에서 좌회전한 뒤 북인천우체국 앞 골목으로 들어갑니다.",
-      "phone":"0507-1468-7007","facilities":["포장","단체 이용 가능","예약","무선 인터넷","간편결제"],
-      "menu":[{"name":"육전&파무침","price":20000},{"name":"맵닭","price":18000},{"name":"얼큰순두부","price":13000},{"name":"점심 가정식 백반","price":9000}]
+      "phone":"0507-1468-7007","facilities":["포장","단체 이용 가능","예약","무선 인터넷","간편결제","입식 좌석","매장 주차 불가"],
+      "menu":[{"name":"점심 가정식 백반","price":9000},{"name":"육전&파무침","price":20000},{"name":"모둠전","price":25000},{"name":"해물파전","price":15000},{"name":"김치전","price":10000},{"name":"녹두빈대떡","price":10000},{"name":"맵닭","price":18000},{"name":"얼큰순두부","price":13000}]
     }
   },
   {
     "id":1418825189,"name":"진수선실","category":"옷수선","district":"구월동","theme":"sewing",
     "address":"인천 남동구 예술로 198 1층 97호 (CGV건물 지상1층)",
-    "description":"예술회관역 가까이, CGV 건물 1층에 있는 옷수선 가게입니다.",
-    "sourceUrl":"https://map.naver.com/p/entry/place/1418825189","sourceCheckedOn":"2026-11-30",
+    "description":"예술회관역 인근 CGV 건물 안의 옷수선집입니다. 가게 소개에 따르면 간단한 작업은 당일 수선이 가능합니다. 옷감과 수선 부위를 알려주면 예상 비용과 수령일을 문의할 수 있어요.",
+    "sourceUrl":"https://map.naver.com/p/entry/place/1418825189","sourceCheckedOn":"2026-12-02",
+    "visitGuide":{
+      "purpose":"수선","highlight":"CGV 건물 안, 당일 수선 문의","service":"간단한 작업 당일 수선 가능 · 카드형 지역화폐","parking":"주차 가능 · 요금은 매장 문의",
+      "filmed":"2026년 6월","streetUrl":"https://viewer.map.naver.com/panorama?id=mFtS9qWHiOjqz9sAWpflJw&holder=place&heading=94.36&tilt=10.00&fov=120",
+      "entrance":"거리뷰에는 대로 건너편에서 본 CGV와 홈플러스 건물이 나옵니다. 수선실 안내는 CGV 건물 오른쪽 입구로 들어가 지상 1층 97호를 찾으라고 합니다.",
+      "scope":"거리뷰 촬영 범위는 건물 바깥까지입니다. 97호까지 이어지는 실내 통로의 턱과 경사로는 보이지 않습니다.","ask":"CGV 건물 오른쪽 출입구에서 97호까지 계단을 거치나요? 턱 없는 출입구는 어느 쪽인가요?"
+    },
     "business":{
       "hours":"매일 10:30~20:00\n매달 셋째 화요일 정기 휴무",
       "directions":"예술회관역 1번 출구에서 약 108m. 홈플러스 입구가 아닌 CGV 건물 오른쪽 입구로 들어갑니다.",
-      "phone":"010-5169-0520","facilities":["주차"],"menu":[]
+      "phone":"010-5169-0520","facilities":["주차","카드형 지역화폐"],"menu":[]
     }
   },
   {
     "id":1732008617,"name":"한뼘서점","category":"책방","district":"횡성읍","theme":"reading",
     "address":"강원 횡성군 횡성읍 삼일로 60 (1층 좌측)",
-    "description":"횡성읍 삼일로에 있는 작은 서점입니다. 운영시간과 판매 도서는 방문 전에 확인해 주세요.",
-    "sourceUrl":"https://map.naver.com/p/entry/place/1732008617","sourceCheckedOn":"2026-11-30",
+    "description":"횡성 삼일로 60의 작은 책방입니다. 2025년 5월 방문자는 커피행성 안에서 책을 골라 구매했다고 기록했습니다. 네이버 플레이스에는 서점 영업시간이 올라와 있지 않습니다.",
+    "sourceUrl":"https://map.naver.com/p/entry/place/1732008617","sourceCheckedOn":"2026-12-02",
+    "visitGuide":{
+      "purpose":"책","highlight":"삼일로 60에서 만나는 작은 책방","service":"네이버 방문 기록에서 책 구매 경험 확인","parking":"",
+      "filmed":"2024년 9월","streetUrl":"https://viewer.map.naver.com/panorama?id=ePCAs1X66Td_pz9n4zC-dw&holder=place&heading=78.91&tilt=10.00&fov=120",
+      "entrance":"등록 위치는 삼일로 60 건물 1층 왼쪽입니다. 거리뷰에서는 길가에 선 차량이 점포 앞 바닥 일부를 가리고 있습니다.",
+      "scope":"2024년 촬영분으로는 서점 출입문과 현재의 진입 동선을 특정하기 어렵습니다.","ask":"방문할 날짜에 책방을 이용할 수 있나요? 1층 왼쪽 입구까지 턱 없이 이동할 수 있나요?"
+    },
     "business":{"hours":"","directions":"삼일로 60 건물 1층 좌측에 있습니다.","phone":"","facilities":[],"menu":[]}
   },
   {
     "id":2091688571,"name":"커피퐁당","category":"카페","district":"만수동","theme":"coffee",
     "address":"인천 남동구 장승남로47번길 32-8 1층",
-    "description":"남동구청역에서 걸어갈 수 있는 동네 카페입니다. 케냐 AA 아메리카노를 판매합니다.",
-    "sourceUrl":"https://map.naver.com/p/entry/place/2091688571","sourceCheckedOn":"2026-11-30",
+    "description":"만수동 골목의 분홍색 건물 1층 카페입니다. 케냐 AA 아메리카노를 판매하며 매장 앞 무료 주차를 안내합니다. 일요일은 평일보다 일찍 문을 닫습니다.",
+    "sourceUrl":"https://map.naver.com/p/entry/place/2091688571","sourceCheckedOn":"2026-12-02",
+    "visitGuide":{
+      "purpose":"커피","highlight":"분홍빛 골목 카페의 케냐 AA 한 잔","service":"단체 이용 · 남녀 화장실 구분","parking":"매장 앞 무료 주차",
+      "filmed":"2026년 3월","streetUrl":"https://viewer.map.naver.com/panorama?id=0TEo-VNfZwD6f2x_OXC5jw&holder=place&heading=153.81&tilt=10.00&fov=120",
+      "entrance":"분홍색 외벽과 커피퐁당 간판 아래에 유리문이 있습니다. 촬영 당시 유리문 앞 바닥에 단차가 보이고, 주차 차량이 출입구 한쪽을 가리고 있습니다.",
+      "scope":"단차의 높이와 옆쪽 우회로·이동식 경사로 유무는 사진만으로 확인하기 어렵습니다.","ask":"유리문 앞 턱을 피하는 경로 또는 이동식 경사로가 있나요? 차가 서 있어도 입구로 들어갈 수 있나요?"
+    },
     "business":{
       "hours":"월~토 09:00~21:00\n일요일 09:00~17:00",
       "directions":"남동구청역 3번 출구에서 약 536m. 장승남로47번길 32-8 건물 1층에 있습니다.",
-      "phone":"0507-1453-2025","facilities":["단체 이용 가능","남녀 화장실 구분","간편결제","주차"],
+      "phone":"0507-1453-2025","facilities":["단체 이용 가능","남녀 화장실 구분","간편결제","매장 앞 무료 주차"],
       "menu":[{"name":"케냐 AA 아메리카노","price":3000}]
     }
   }

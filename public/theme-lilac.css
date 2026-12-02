@@ -1,0 +1,208 @@
+/* 숨은 보석 아래쪽 테마: 05 라일락 · 웜 화이트 (라이프스타일 앱 · 독립 패션 매거진)
+   사용법: index.html 맨 마지막 CSS 다음에 <link rel="stylesheet" href="/theme-lilac.css"> 한 줄 추가 */
+:root {
+  --t-bg: #D6D1D7;
+  --t-bridge: rgba(21,28,41,.10);
+  --t-head: #3A2635;
+  --t-muted: #5E5360;
+  --t-accent: #6E4A63;
+  --t-rule: #BDB3BD;
+  --t-line: #A898A6;
+  --t-card: #F8F5F0;
+  --t-photo: #E8E1E6;
+  --t-border: #DDD4DA;
+  --t-card-head: #3A2635;
+  --t-card-muted: #5E5360;
+  --t-card-accent: #7A5866;
+  --t-radius: 16px;
+  --t-shadow: 0 4px 18px rgba(58,38,53,.06);
+  --t-btn: #4E3247;
+  --t-btn-fg: #F8F5F0;
+  --t-btn-line: #4E3247;
+  --t-btn-hover: #6E4A63;
+  --t-btn-hover-fg: #F8F5F0;
+  --t-btn-radius: 999px;
+  --t-feature: #3A2635;
+  --t-feature-line: #6E4A63;
+  --t-feature-head: #F8F5F0;
+  --t-feature-muted: #D8CDD6;
+  --t-feature-accent: #E0C8D7;
+  --t-nav: #EEE9EC;
+  --t-nav-fg: #5E5360;
+  --t-nav-active: #4E3247;
+  --t-head-font: 'Noto Serif KR', 'Nanum Myeongjo', Batang, Georgia, serif;
+  --t-texture: none;
+}
+/* ============================================================
+   숨은 보석 · 발견 화면 아래쪽 테마 (공통 구조)
+   - 맨 위 히어로 배너(.night-cover)는 건드리지 않음
+   - 색은 아래 --t-* 변수로만 정함 → 테마 파일에서 변수만 바꾸면 됨
+   ============================================================ */
+
+/* 페이지 바탕 */
+body:has(.immersive-discovery) {
+  background: var(--t-texture, none), var(--t-bg) !important;
+  color: var(--t-head);
+}
+.immersive-discovery :is(h1, h2, h3) { font-family: var(--t-head-font, inherit); }
+
+/* ---------- 배경 위 글자 ---------- */
+.neighborhood-gazette > :not(.night-cover) :is(h2, h3, strong, summary),
+.immersive-discovery .footer { color: var(--t-head) !important; }
+.neighborhood-gazette > :not(.night-cover) :is(p, small, li, .section-kicker, .editorial-rule span, .feed-selection-note) { color: var(--t-muted) !important; }
+.neighborhood-gazette > :not(.night-cover) :is(h2, h3) > span,
+.immersive-discovery .feed-selection-note span { color: var(--t-accent) !important; }
+.neighborhood-gazette > :not(.night-cover).editorial-rule, .neighborhood-gazette > :not(.night-cover) .editorial-rule,
+.immersive-discovery .visit-questions details,
+.immersive-discovery .gazette-grid .gem-card .gem-actions { border-color: var(--t-rule) !important; }
+
+/* ---------- 카드 ---------- */
+.immersive-discovery :is(.discovery-glass-card, .taste-card, .gem-card, .filter-fields, .gem-note, .gem-form) {
+  background: var(--t-card) !important;
+  border: 1px solid var(--t-border) !important;
+  border-radius: var(--t-radius) !important;
+  box-shadow: var(--t-shadow) !important;
+}
+.immersive-discovery :is(.discovery-glass-card, .taste-card, .gem-card, .filter-fields, .gem-note, .gem-form) :is(h2, h3, strong, .glass-metric, .glass-shop-name, label span) { color: var(--t-card-head) !important; }
+.immersive-discovery :is(.discovery-glass-card, .taste-card, .gem-card, .filter-fields, .gem-note, .gem-form) :is(p, small, .meta, .taste-category, .glass-card-label, .story-reason, .story-save-count, .glass-metric small) { color: var(--t-card-muted) !important; }
+.immersive-discovery .story-quote { color: var(--t-card-accent) !important; }
+.immersive-discovery .taste-category { border-color: var(--t-card-accent) !important; }
+.immersive-discovery :is(.taste-card, .gem-card):hover { border-color: var(--t-card-accent) !important; }
+
+/* 가게 사진 자리 (사진 없는 가게) */
+.immersive-discovery :is(.story-photo, .shop-art) {
+  background: var(--t-photo) !important;
+  border-radius: calc(var(--t-radius) * .7) !important;
+}
+.immersive-discovery .gazette-grid .story-photo { aspect-ratio: 4 / 3 !important; }
+.immersive-discovery .shop-mark {
+  color: var(--t-card-accent) !important;
+  border: 1px solid var(--t-card-accent) !important;
+  background: var(--t-card) !important;
+}
+.immersive-discovery :is(.glass-door-icon, .glass-door-icon::before, .glass-door-icon::after) { border-color: var(--t-card-accent) !important; }
+
+/* 작은 배지 */
+.immersive-discovery :is(.gem-label, .glass-shop-row small) {
+  background: transparent !important;
+  border: 1px solid var(--t-border) !important;
+  color: var(--t-card-muted) !important;
+  border-radius: calc(var(--t-btn-radius) * .5) !important;
+}
+
+/* ---------- 버튼 ---------- */
+.immersive-discovery :is(.button.primary, .story-save, .react-chip[aria-pressed="true"]) {
+  background: var(--t-btn) !important;
+  color: var(--t-btn-fg) !important;
+  border: 1px solid var(--t-btn-line) !important;
+  border-radius: var(--t-btn-radius) !important;
+  box-shadow: none !important;
+}
+.immersive-discovery :is(.button.primary, .story-save, .react-chip, .button.secondary):hover {
+  background: var(--t-btn-hover) !important;
+  color: var(--t-btn-hover-fg) !important;
+  border-color: var(--t-btn-hover) !important;
+}
+/* 테두리만 있는 버튼 (배경 위) */
+.neighborhood-gazette > :not(.night-cover) :is(.react-chip:not([aria-pressed="true"]), .button.secondary) {
+  background: transparent !important;
+  color: var(--t-head) !important;
+  border: 1px solid var(--t-line) !important;
+  border-radius: var(--t-btn-radius) !important;
+}
+/* 카드 안 칩 */
+.immersive-discovery .gem-card .react-chip {
+  background: transparent !important;
+  color: var(--t-card-head) !important;
+  border: 1px solid var(--t-border) !important;
+  border-radius: var(--t-btn-radius) !important;
+}
+/* 글자 링크형 버튼 */
+.immersive-discovery :is(.glass-link, .taste-action) {
+  color: var(--t-card-head) !important;
+  text-decoration-color: var(--t-card-accent) !important;
+  border-color: var(--t-card-accent) !important;
+}
+.neighborhood-gazette > :not(.night-cover) :is(.button.text, .visit-guide-actions button, summary) { text-decoration-color: var(--t-accent) !important; }
+.immersive-discovery .visit-guide-actions button { color: var(--t-accent) !important; }
+
+/* 입력칸 (필터 메뉴) */
+.immersive-discovery :is(input, select, textarea) {
+  background: var(--t-bg) !important;
+  color: var(--t-card-head) !important;
+  border: 1px solid var(--t-border) !important;
+  border-radius: calc(var(--t-btn-radius) * .5) !important;
+}
+
+/* ---------- 강조 블록 ('당신만 알고 있던 작은 보석을…') ---------- */
+.immersive-discovery section.participation {
+  background: var(--t-feature) !important;
+  border: 1px solid var(--t-feature-line) !important;
+  border-radius: var(--t-radius) !important;
+  box-shadow: none !important;
+}
+.immersive-discovery section.participation :is(h2, h3) { color: var(--t-feature-head) !important; }
+.immersive-discovery section.participation :is(p, li) { color: var(--t-feature-muted) !important; }
+.immersive-discovery section.participation :is(.participation-kicker, .participation-gem) { color: var(--t-feature-accent) !important; }
+.immersive-discovery section.participation .button.secondary {
+  color: var(--t-feature-head) !important;
+  border-color: var(--t-feature-line) !important;
+}
+
+/* ---------- 휴대폰 아래 탭바 ---------- */
+@media (max-width: 720px) {
+  .immersive-discovery .nav-wrap .primary-nav {
+    background: var(--t-nav) !important;
+    border-top: 1px solid var(--t-rule) !important;
+    box-shadow: none !important;
+  }
+  .immersive-discovery .nav-wrap .primary-nav button { color: var(--t-nav-fg) !important; }
+  .immersive-discovery .nav-wrap .primary-nav button.active {
+    background: transparent !important;
+    color: var(--t-nav-active) !important;
+  }
+}
+
+/* My Activity shares Discovery's lavender palette; other screens keep their own theme. */
+body:has(.activity-page) {background:var(--t-bg)!important;color:var(--t-head)}
+.app-frame:has(.activity-page) {
+  --paper:var(--t-nav);--card:var(--t-card);--ink:var(--t-head);--muted:var(--t-muted);
+  --border:var(--t-border);--green:var(--t-accent);--sage:#DFD2E2;--soft-green:#ECE5ED;
+  --activity-soft:#EDE6EE;--activity-selected:#DFD2E2;
+  color:var(--t-head);
+}
+.app-frame:has(.activity-page) .topbar {background:var(--t-nav);border-color:var(--t-rule)}
+.app-frame:has(.activity-page) :is(.brand,.account,.primary-nav button,.footer) {color:var(--t-head)}
+.app-frame:has(.activity-page) :is(.account,.footer .button) {border-color:var(--t-line)}
+.app-frame:has(.activity-page) .primary-nav button.active {color:var(--t-accent);border-color:var(--t-accent)}
+.app-frame:has(.activity-page) .footer {border-color:var(--t-rule)}
+.activity-page :is(h1,h2,h3,h4,strong,.field>span,legend) {color:var(--t-head)}
+.activity-page :is(.activity-profile-label,.activity-shop-card small,.activity-record-list small,.access-form-note,.loop-source,.loop-referral,.loop-used,.business-source small) {color:var(--t-muted)}
+.activity-page .activity-profile {background:linear-gradient(120deg,#E4D9E7,#F0EAEF);border-color:var(--t-line)}
+.activity-page :is(.activity-metrics button,.activity-content,.activity-shop-card,.activity-record-list article,.wallet-ticket,.loop-ticket,.loop-offer) {
+  background:var(--t-card);border-color:var(--t-border);color:var(--t-head);box-shadow:var(--t-shadow);
+}
+.activity-page .activity-metrics button[aria-pressed=true] {background:var(--activity-selected);border-color:var(--t-accent)}
+.activity-page .activity-view-tabs {border-color:var(--t-rule)}
+.activity-page .activity-view-tabs button {color:var(--t-muted)}
+.activity-page .activity-view-tabs button[aria-pressed=true] {background:var(--t-btn);border-color:var(--t-btn);color:var(--t-btn-fg)}
+.activity-page :is(.activity-empty,.activity-report-intro,.activity-visit>.entrance,.loop-notice,.loop-redemption-help,.loop-ticket.is-used,.loop-ticket.is-expired,.access-route,.no-photo) {background:var(--activity-soft);border-color:var(--t-line);color:var(--t-muted)}
+.activity-page :is(.activity-empty,.activity-visit>.entrance,.access-observations,.loop-referral,.loop-credit-summary th,.loop-credit-summary td,.coupon-loop-wallet+.activity-section) {border-color:var(--t-border)}
+.activity-page :is(.gem-form,.swap-card,.gem-note) {background:var(--t-card);border-color:var(--t-border);color:var(--t-head)}
+.activity-page .activity-visit .gem-form {background:transparent}
+.activity-page :is(input,select,textarea),.activity-page .activity-visit .gem-form :is(input,select,textarea) {background:#FFFCFF;color:var(--t-head);border-color:var(--t-line);accent-color:var(--t-accent)}
+.activity-page :is(input,select,textarea):focus-visible {outline:2px solid var(--t-accent);outline-offset:3px}
+.activity-page .button.primary {background:var(--t-btn);color:var(--t-btn-fg);border-color:var(--t-btn)}
+.activity-page .button.secondary {background:var(--t-card);color:var(--t-accent);border-color:var(--t-line)}
+.activity-page .button.text {color:var(--t-accent)}
+.activity-page .button:hover:not(:disabled) {background:var(--t-btn-hover);color:var(--t-btn-hover-fg);border-color:var(--t-btn-hover)}
+.activity-page :is(.demo-badge,.loop-route li,.wallet-ticket .ticket-stub,.loop-credit-summary thead) {background:var(--activity-soft);border-color:var(--t-line);color:var(--t-accent)}
+.activity-page .loop-discount {color:var(--t-accent)}
+.activity-page .loop-result {background:var(--activity-selected);color:var(--t-head);border:1px solid var(--t-line)}
+.activity-page .loop-confirm input[type=checkbox] {accent-color:var(--t-accent)}
+.activity-page .loop-ticket.is-return {border-color:var(--t-accent)}
+.activity-page .loop-credit-summary tbody th {color:var(--t-head)}
+@media(max-width:720px) {
+  .app-frame:has(.activity-page) .nav-wrap .primary-nav {background:var(--t-nav);border-color:var(--t-rule)}
+  .app-frame:has(.activity-page) .nav-wrap .primary-nav button.active {background:var(--activity-selected);color:var(--t-nav-active)}
+}

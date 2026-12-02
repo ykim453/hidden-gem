@@ -31,6 +31,7 @@ async function api(request, env, path) {
   if (!user) return fail('먼저 로그인해 주세요.', 401);
   if (path === '/api/shops/information' && write) return updateShopInformation(context);
   if (path === '/api/claims') return handleShopClaims(context);
+  if (path.startsWith('/api/coupons/demo')) return handleCouponLoop(context);
   if (path.startsWith('/api/coupons')) return handleCoupons(context);
   if (path.startsWith('/api/swaps')) return handlePartnerships(context);
   return fail('요청을 찾을 수 없어요.', 404);

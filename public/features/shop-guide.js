@@ -9,10 +9,7 @@ function postsForShop(gems, shopId) {
 function ShopSummary({ shop, gems }) {
   const posts = postsForShop(gems, shop.id);
   const firstHeadline = posts.find(post => !post.catalog_post && String(post.headline || '').trim())?.headline;
-  const wantCount = posts.reduce((total, post) => {
-    const count = Number(post.want);
-    return total + (Number.isFinite(count) && count > 0 ? count : 0);
-  }, 0);
+  const wantCount = gems.cards?.find(card=>card.shop_id===shop.id)?.want || 0;
   const description = String(shop.description || '').trim();
   const location = shopLocation(shop);
 
@@ -30,18 +27,19 @@ function ShopSummary({ shop, gems }) {
 
 function RelatedShops({ shop, shops, gems, selectShop }) {
   const district = String(shop.district || '').trim();
-  const related = district ? (shops || []).filter(candidate =>
+  const nearby = district ? (shops || []).filter(candidate =>
     String(candidate.id) !== String(shop.id) &&
     String(candidate.district || '').trim() === district).slice(0, 3) : [];
 
+  const related=nearby.length?nearby:(shops||[]).filter(s=>s.id!==shop.id&&s.visitGuide).slice(0,3);
+  if(!related.length)return null;
   return h('section', { className: 'related-shops', 'aria-labelledby': 'related-shops-heading' },
-    h('h2', { id: 'related-shops-heading' }, '같은 동네, 다른 발견'),
-    district && h('p', { className: 'related-shops-district' }, district + '에 등록된 다른 가게도 살펴보세요.'),
+    h('h2', { id: 'related-shops-heading' }, nearby.length?'같은 동네, 다른 발견':'다른 동네의 가게'),
     related.length ? h('div', { className: 'related-shops-grid' }, related.map(candidate => {
       const posts = postsForShop(gems, candidate.id);
       const photo = posts.find(post => post.photo)?.photo;
-      const headline = posts.find(post => String(post.headline || '').trim())?.headline;
-      const description = headline || String(candidate.description || '').trim();
+      const headline = posts.find(post => !post.catalog_post&&String(post.headline || '').trim())?.headline;
+      const description = headline || candidate.visitGuide?.highlight || String(candidate.description || '').trim();
       const sample = shopLocation(candidate).sample;
       return h('button', {
         type: 'button', className: 'related-shop-card', key: candidate.id,

@@ -10,8 +10,9 @@ function MapShopPanel({ shop, posts, location, close, onSelect, ...props }) {
   const heading = React.useRef(null);
   const [view, setView] = useState('intro');
   const photos = [...new Set(posts.map(post => post.photo).filter(Boolean))];
-  const summary = posts[0]?.headline || shop.description;
+  const summary = posts.find(post=>!post.catalog_post)?.headline || shop.visitGuide?.highlight || shop.description;
   const couponCount = props.gems.partners.filter(pair => pair.sender === shop.id || pair.receiver === shop.id).length;
+  const demoCount = props.gems.demoCouponOffers?.filter(offer=>offer.sourceId===shop.id).length || 0;
   const report = props.gems.access?.find(item => item.shop_id === shop.id);
   React.useLayoutEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -28,10 +29,10 @@ function MapShopPanel({ shop, posts, location, close, onSelect, ...props }) {
     h('p', { className:'place-meta' }, shop.category+' · 이웃의 추천 '+posts.filter(post=>!post.catalog_post).length+'개'),
     h('p', {className:'place-hours-summary'},shop.business?.sample?'시연용 영업시간 · ':'영업시간 · ',shop.business?.hours?.split('\n')[0] || '미등록'),
     summary && h('p', { className:'map-shop-summary' }, summary),
-    h('div', { className:'place-photos', 'aria-label':'가게 추천 사진' },
-      photos.length ? photos.map((photo,index) => h('img', {
+    photos.length>0&&h('div', { className:'place-photos', 'aria-label':'가게 추천 사진' },
+      photos.map((photo,index) => h('img', {
         key:photo, src:photo, alt:shop.name+' 추천 사진 '+(index+1), loading:index?'lazy':'eager'
-      })) : h(ShopArt, {shop})),
+      }))),
     h('div', { className:'place-actions' },
       location.query && h('a', { href:location.google, target:'_blank', rel:'noopener noreferrer' }, '위치 보기'),
       location.hasAddress && h('a', {
@@ -40,25 +41,26 @@ function MapShopPanel({ shop, posts, location, close, onSelect, ...props }) {
       }, '도보 길찾기'),
       h('button', {type:'button', onClick:()=>props.selectShop(shop)}, '전체 상세')),
     h('div', {className:'place-tabs', role:'group', 'aria-label':'가게 정보 선택'},
-      [['intro','홈'],['menu','메뉴'],['reviews','리뷰'],['photos','사진'],['info','정보'],['coupon','쿠폰'],['access','가는 길·입구']].map(([key,label])=>h('button', {
+      [['intro','홈'],['menu',shop.business?.menu?.length?'메뉴':'이용 안내'],['reviews','리뷰'],['photos','사진'],['coupon','쿠폰'],['access','가는 길·입구']].map(([key,label])=>h('button', {
         key, type:'button', 'aria-pressed':view===key, onClick:()=>setView(key)
       },label))),
     h('div', {className:'place-content'},
       view==='intro' && h('div', {className:'place-intro'},
         h(ShopBusinessInfo,{shop}),
+        h(ShopInformationEditor,{...props,shop}),
         shop.description && h('section',null,h('h3',null,'가게 소개'),h('p',null,shop.description)),
         h(ShopMenu,{shop,limit:3}),
-        h('button',{type:'button',className:'place-more',onClick:()=>setView('menu')},'메뉴 전체 보기'),
+        shop.business?.menu?.length>3&&h('button',{type:'button',className:'place-more',onClick:()=>setView('menu')},'메뉴 전체 보기'),
         h('div',{className:'place-info-links'},
-          h('button',{type:'button',onClick:()=>setView('coupon')},h('strong',null,'옆가게 쿠폰'),h('span',null,couponCount?couponCount+'곳의 제휴 혜택':'등록된 제휴 혜택이 없어요.')),
-          h('button',{type:'button',onClick:()=>setView('access')},h('strong',null,'가는 길과 입구'),h('span',null,report?'주민이 남긴 사진과 확인 날짜 보기':'아직 현장 확인 기록이 없어요.')))),
+          h('button',{type:'button',onClick:()=>setView('coupon')},h('strong',null,'옆가게 쿠폰'),h('span',null,demoCount?'시연용 순환 쿠폰 '+demoCount+'개':couponCount?couponCount+'곳의 제휴 혜택':'등록된 제휴 혜택이 없어요.')),
+          h('button',{type:'button',onClick:()=>setView('access')},h('strong',null,'가는 길과 입구'),h('span',null,report?'주민이 남긴 사진과 확인 날짜 보기':shop.visitGuide?shop.visitGuide.filmed+' 거리뷰와 입구 안내':'입구 제보 보기')))),
       view==='menu' && h(ShopMenu,{shop}),
       view==='reviews' && h(ShopReviews,{posts}),
       view==='photos' && h('section',{className:'place-photo-gallery'},
         h('h3',null,'추천 사진 ',photos.length),
         photos.length ? photos.map((src,index)=>h('a',{key:src,href:src,target:'_blank',rel:'noopener noreferrer'},
-          h('img',{src,alt:shop.name+' 추천 사진 '+(index+1),loading:'lazy'}))) : h('p',null,'등록된 추천 사진이 없어요.')),
-      view==='info' && h(React.Fragment,null,h(ShopBusinessInfo,{shop}),h(ShopInformationEditor,{...props,shop})),
+          h('img',{src,alt:shop.name+' 추천 사진 '+(index+1),loading:'lazy'}))) : h('p',null,'주민이 올린 사진은 아직 없어요.'),
+        shop.visitGuide&&h('p',null,h('a',{href:shop.visitGuide.streetUrl,target:'_blank',rel:'noopener noreferrer'},shop.visitGuide.filmed+' 거리뷰로 매장 주변 보기'))),
       view==='coupon' && h(PartnerCoupons, { ...props, shop, selectShop:onSelect }),
       view==='access' && h(AccessReports, { ...props, shop })));
 }
@@ -129,8 +131,8 @@ function MapExplorer(props) {
         visible.map(shop => {
           const posts = postsByShop.get(shop.id) || [];
           const photo = posts.find(post => post.photo)?.photo;
-          const detail = posts[0]?.headline || shop.description;
-          const status = [entranceIds.has(shop.id) && '입구 제보', couponIds.has(shop.id) && '옆가게 쿠폰'].filter(Boolean).join(' · ');
+          const detail = posts.find(post=>!post.catalog_post)?.headline || shop.visitGuide?.highlight || shop.description;
+          const status = [entranceIds.has(shop.id) && '입구 제보', couponIds.has(shop.id) && '옆가게 쿠폰',gems.demoCouponOffers?.some(offer=>offer.sourceId===shop.id)&&'시연용 순환 쿠폰'].filter(Boolean).join(' · ');
           const chosen = selected?.id === shop.id;
           return h('button', { type: 'button', key: shop.id, className: 'map-result' + (chosen ? ' is-selected' : ''),
             'aria-expanded': chosen, onClick: event => { lastResult.current = event.currentTarget; setSelectedId(shop.id); } },

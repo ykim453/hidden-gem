@@ -1,6 +1,7 @@
 import { h, useEffect, useState, Button, inputField } from "../shared/ui.js";
 import { dayKST } from "../shared/dates.js";
 import { api } from "../shared/api.js";
+import { DemoCouponOffers } from './coupon-loop.js';
 
 function PartnerCoupons({gems, shops, shop, session, selectShop, busy, onWrite, openWallet}) {
   const offers = gems.partners
@@ -20,7 +21,8 @@ function PartnerCoupons({gems, shops, shop, session, selectShop, busy, onWrite, 
 
   return h('section', {className:'gem-note partner-coupons', id:'neighbor-coupons', tabIndex:-1},
     h('h2', null, '옆가게 쿠폰'),
-    !offers.length && h('p', {className:'muted'}, '아직 이 가게와 제휴한 옆가게가 없어요.'),
+    h(DemoCouponOffers,{gems,shop,onWrite,busy,openWallet}),
+    !offers.length && h('p', {className:'muted'}, '실제 매장 제휴 쿠폰은 아직 없어요.'),
     offers.map(offer => {
       const partner = offer.store;
       const isPartner = session.shop?.id === shop.id || session.shop?.id === partner.id;

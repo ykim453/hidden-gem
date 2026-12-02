@@ -1,0 +1,41 @@
+.story-recommendation-count {display:block;margin-top:10px;font-size:.875rem!important;color:#436353}
+.demo-badge {display:inline-flex;padding:5px 10px;border-radius:20px;border:1px solid #b5a16f;background:#f7e8b9;color:#534212;font-size:.875rem;font-weight:700;line-height:1.4}
+.demo-coupon-offers {margin:20px 0}
+.loop-notice {padding:16px;border:1px solid #c5c9ac;border-radius:14px;background:#ecebd6;font-size:1rem;line-height:1.8;color:#425342}
+.loop-heading {margin:0 0 18px}.loop-heading h3 {font-family:var(--serif);font-size:2rem;line-height:1.4;margin:14px 0}
+.loop-route {display:flex;flex-wrap:wrap;list-style:none;gap:8px;padding:0;margin:24px 0}
+.loop-route li {padding:8px 12px;border-radius:10px;background:#d4e2d6;border:1px solid #b2c4b6;color:#274e41;font-size:1rem}
+.loop-offer-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:24px 0 32px}
+.loop-offer {padding:24px;border:1px solid #aebeaf;border-radius:20px;background:linear-gradient(125deg,#f3f5e9,#e0eadb);min-width:0}
+.loop-offer h3 {font-family:var(--serif);font-size:1.65rem;line-height:1.4;margin:8px 0 16px}
+.loop-offer p {font-size:1rem;line-height:1.8;margin:8px 0;overflow-wrap:anywhere}
+.loop-source {color:#536c5d}.loop-discount {display:block;font-size:1.65rem;font-weight:600;color:#235542}
+.loop-referral {padding-top:14px;border-top:1px dashed #a9bba7;color:#496340}
+.loop-offer .button {font-size:1rem;white-space:normal;max-width:100%;margin-top:12px;border-radius:24px}
+.loop-ticket-list {display:grid;gap:16px;margin:18px 0 28px}
+.loop-ticket {border:1px solid #b6c6b3;border-radius:18px;padding:22px;background:#f7f8ee}
+.loop-ticket h4 {font-family:var(--serif);font-size:1.5rem;line-height:1.5;margin:14px 0}
+.loop-ticket p {font-size:1rem;line-height:1.8}.loop-code {display:block;font:600 1.2rem/1.5 ui-monospace,monospace;letter-spacing:.06em;margin:18px 0;overflow-wrap:anywhere}
+.loop-ticket.is-used {background:#dde4d9}.loop-used {color:#476554;font-weight:700}
+.coupon-loop-wallet>h3,.loop-credit-summary>h3 {font-family:var(--serif);font-size:1.6rem;margin:28px 0 16px;line-height:1.5}
+.loop-redemption-help {padding:20px;border:1px solid #a9bdac;border-radius:18px;background:#e2ebde;margin:24px 0}
+.loop-redemption-help summary {font-size:1rem;font-weight:700;cursor:pointer;min-height:32px}
+.loop-redemption {display:grid;gap:18px;margin-top:18px;scroll-margin-top:24px}
+.loop-redemption p,.loop-credit-summary p {font-size:1rem;line-height:1.8}
+.loop-redemption .field {margin:0}.loop-redemption input,.loop-redemption select {font-size:1rem;width:100%;min-width:0;background:#f7f9ef;color:#203e35}
+.loop-confirm {display:flex;align-items:flex-start;gap:12px;font-size:1rem;line-height:1.8}
+.loop-confirm input[type=checkbox] {width:20px;height:20px;flex-shrink:0;margin-top:4px;accent-color:#315c44}
+.loop-redemption .button {border-radius:24px;justify-self:start;font-size:1rem;max-width:100%;white-space:normal}
+.loop-result {padding:20px;border-radius:16px;background:#c8ddc5;font-size:1rem;line-height:1.8;color:#254d38}
+.loop-table-scroll {overflow-x:auto}.loop-credit-summary table {border-collapse:collapse;width:100%;font-size:1rem;margin:18px 0 30px}
+.loop-credit-summary th,.loop-credit-summary td {border-bottom:1px solid #b6c7b4;text-align:left;padding:14px 10px;white-space:nowrap}
+.loop-credit-summary thead {background:#d4e1cf}.loop-credit-summary tbody th {font-weight:500}
+.coupon-loop-wallet+.activity-section {border-top:1px solid #b6c7b4;padding-top:24px}
+@media(max-width:720px){.loop-offer-grid {grid-template-columns:minmax(0,1fr)}.loop-offer {padding:20px}.loop-ticket {padding:18px}.loop-redemption-help {padding:18px 12px}.loop-heading h3 {font-size:1.7rem}.loop-credit-summary th,.loop-credit-summary td {padding:12px 7px}}
+.loop-source-purchase {display:grid;gap:14px;margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}
+.loop-source-purchase .field {margin:0}
+.loop-source-purchase input {font-size:1rem;min-width:0;width:100%}
+.loop-source-purchase .loop-confirm input[type=checkbox] {width:20px}
+.loop-journey {padding-left:24px;line-height:1.9;font-size:1rem}
+.loop-ticket.is-expired {opacity:.75}
+.loop-ticket.is-return {border-width:2px}
