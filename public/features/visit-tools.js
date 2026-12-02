@@ -2,6 +2,7 @@ import {h,useState,Button} from '../shared/ui.js';
 import {AccessReports,accessFields,facilityFields,accessValue as valueFor} from './accessibility.js';
 import {CouponLoopWallet} from './coupon-loop.js';
 import {PlaceEvidence} from './place-evidence.js';
+import {EntrancePhoto} from './entrance-photo.js';
 
 const featuredShopIds=[2026951475,2091688571,1418825189,1732008617];
 const facilityLabels=[...accessFields,...facilityFields].map(([key,label])=>[key,label]);
@@ -11,11 +12,32 @@ function reportAge(report){
   return '현장 확인 '+report.observed_on.replaceAll('-','.')+(age>90?' · 90일 경과, 재확인 권장':'');
 }
 
+function BarrierShopDialog({shop,close,...props}) {
+  const dialog=React.useRef(null);
+  React.useLayoutEffect(()=>{
+    const node=dialog.current;
+    node.showModal();
+    return ()=>node.close();
+  },[]);
+  return h('dialog',{
+    ref:dialog,className:'barrier-detail entrance-dialog','aria-labelledby':'entrance-dialog-title',
+    onCancel:event=>{event.preventDefault();close();},
+    onClick:event=>{if(event.target===event.currentTarget)close();}
+  },h('div',{className:'entrance-dialog-body'},
+    h('header',{className:'entrance-dialog-header'},
+      h('div',null,h('p',null,shop.district+' · '+shop.category),
+        h('h2',{id:'entrance-dialog-title'},shop.name)),
+      h('button',{type:'button',className:'entrance-close',autoFocus:true,onClick:close},'닫기')),
+    h(EntrancePhoto,{shop}),
+    h(AccessReports,{...props,shop,embedded:true}),
+    h(Button,{variant:'secondary',onClick:()=>props.selectShop(shop)},'가게 상세·연락처 보기')));
+}
+
 function BarrierFreePage(props){
   const {shops,gems,selectShop}=props;
   const catalog=featuredShopIds.map(id=>shops.find(s=>s.id===id)).filter(Boolean);
   const [filter,setFilter]=useState('all'),[shopId,setShopId]=useState(null);
-  const heading=React.useRef(null),selected=catalog.find(s=>s.id===shopId);
+  const selected=catalog.find(s=>s.id===shopId);
   const reports=new Map((gems.access||[]).map(r=>[r.shop_id,r]));
   const filters=[['all','전체'],['wheelchair','휠체어 혼자 진입'],['ramp','경사로 있음'],['stroller','유아차 진입'],['unknown','현장 기록 없음']];
   const visible=catalog.filter(s=>{
@@ -24,7 +46,7 @@ function BarrierFreePage(props){
     const expected={wheelchair:'혼자 진입 가능',ramp:'경사로 있음',stroller:'유아차 진입 가능'};
     return valueFor(r,filter)===expected[filter];
   });
-  function choose(id){setShopId(id);requestAnimationFrame(()=>{heading.current?.focus({preventScroll:true});heading.current?.scrollIntoView({block:'start',behavior:'smooth'});});}
+  function choose(id){setShopId(id);}
   return h('section',{className:'gem-profile activity-page feature-page barrier-page'},
     h('header',{className:'feature-intro'},h('p',{className:'feature-kicker'},'방문 전, 한 번 더 살펴보기'),
       h('h1',null,'배리어프리'),h('p',null,'오는 길부터 입구와 주문까지. 네 가게의 현장 기록을 비교하고, 직접 확인한 모습을 남겨주세요.')),
@@ -38,12 +60,12 @@ function BarrierFreePage(props){
     h('div',{className:'barrier-shop-grid'},visible.map(shop=>{
       const record=reports.get(shop.id);
       return h('article',{key:shop.id,className:'barrier-shop-card'},h('div',{className:'feature-card-top'},h('span',{className:'feature-badge'},record?'주민 현장 기록':shop.visitGuide?'거리뷰 안내':'현장 기록 대기'),h('span',null,shop.district+' · '+shop.category)),
-        h('h2',null,shop.name),h('p',{className:'feature-address'},shop.address||'주소 미등록'),
+        h('h2',null,h('button',{type:'button',className:'barrier-shop-open','aria-haspopup':'dialog',onClick:()=>choose(shop.id)},shop.name)),h('p',{className:'feature-address'},shop.address||'주소 미등록'),
         h('p',null,shop.business?.directions),
         record&&h('dl',{className:'barrier-facts'},[['wheelchair','휠체어'],['threshold','문턱·계단'],['ramp','경사로'],['stroller','유아차']].map(([key,label])=>h('div',{key},h('dt',null,label),h('dd',null,valueFor(record,key))))),
         record&&h('p',{className:'evidence-date'},reportAge(record)),
         h(PlaceEvidence,{shop,compact:true}),
-        h(Button,{variant:'secondary',onClick:()=>choose(shop.id)},shop.name+' 방문 문의·현장 기록'));
+        h('button',{className:'button secondary entrance-card-action',type:'button','aria-haspopup':'dialog',onClick:()=>choose(shop.id)},shop.visitGuide?.photo?shop.name+' 사진·현장 기록 보기':shop.name+' 현장 기록 보기'));
     })),
     !visible.length&&h('div',{className:'activity-empty'},h('p',null,'이 조건으로 확인된 가게가 아직 없어요. 전체 가게에서 미확인 항목을 살펴보거나 현장 기록을 남겨주세요.'),h(Button,{variant:'secondary',onClick:()=>setFilter('all')},'전체 가게 보기')),
     h('section',{className:'feature-comparison'},h('h2',null,'네 가게 방문 정보 비교'),h('p',null,'공개 자료에서 확인한 도착 지점과 주차 안내입니다. 현장 제보가 들어오면 시설별 비교도 함께 표시됩니다.'),
@@ -56,9 +78,7 @@ function BarrierFreePage(props){
           h('tr',null,h('th',{scope:'row'},'문 통과 폭'),catalog.map(s=>h('td',{key:s.id},reports.get(s.id)?.details.doorWidth?reports.get(s.id).details.doorWidth+'cm':'미측정'))),
           h('tr',null,h('th',{scope:'row'},'확인한 오는 길'),catalog.map(s=>h('td',{key:s.id},reports.get(s.id)?.details.routeCondition||'미확인'))),
           h('tr',null,h('th',{scope:'row'},'현장 확인일'),catalog.map(s=>h('td',{key:s.id},reports.get(s.id)?.observed_on||'기록 없음')))))))),
-    selected&&h('section',{className:'barrier-detail','aria-labelledby':'barrier-detail-heading'},h('h2',{id:'barrier-detail-heading',ref:heading,tabIndex:-1},selected.name+' 방문 정보'),
-      h('div',{className:'feature-detail-head'},h('p',null,selected.address||selected.district),h(Button,{variant:'secondary',onClick:()=>selectShop(selected)},'가게 상세·연락처 보기')),
-      h(AccessReports,{...props,key:selected.id,shop:selected,embedded:true})));
+    selected&&h(BarrierShopDialog,{...props,key:selected.id,shop:selected,close:()=>setShopId(null)}));
 }
 
 function NeighborPage(props){
