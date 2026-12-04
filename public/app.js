@@ -1,5 +1,6 @@
 import { h, useEffect, useState, Button } from "./shared/ui.js";
-import { api } from "./shared/api.js";
+import { api, room } from "./shared/api.js";
+import { couponCode } from "./shared/coupon-qr.js";
 import { LoginPanel, joinAsResident } from "./features/accounts.js";
 import { ClaimsDesk } from "./features/shop-claims.js";
 import { Shops } from "./features/shops.js";
@@ -15,6 +16,18 @@ import { ShopDetail, PartnershipDashboard } from "./features/partnerships.js";
 const tabs = [['feed','발견'],['map','지도'],['access','가는 길'],['activity','내 활동']];
 const discoveryViews = [['feed','추천 피드'],['shops','가게 찾기']];
 const ownerViews = [['wallet','내 기록'],['stamps','매장 도장 관리'],['partners','내 제휴'],['redeem','매장 사용 확인']];
+
+function readIncomingCoupon() {
+  const raw = (new URLSearchParams(location.search).get('coupon') || '').trim().toUpperCase();
+  return couponCode.test(raw) ? raw : '';
+}
+
+function clearCouponQuery() {
+  const url = new URL(location.href);
+  if (!url.searchParams.has('coupon')) return;
+  url.searchParams.delete('coupon');
+  history.replaceState(null, '', url.pathname + url.search + url.hash);
+}
 
 function NavIcon({ tab }) {
   const common = { viewBox:'0 0 24 24', width:20, height:20, fill:'none', stroke:'currentColor', strokeWidth:1.6, strokeLinecap:'round', strokeLinejoin:'round' };
@@ -51,6 +64,8 @@ function App() {
   const [activityView,setActivityView] = useState('wallet');
   const [activityShopId,setActivityShopId] = useState('');
   const [activitySection,setActivitySection] = useState('saved');
+  const [incomingCoupon,setIncomingCoupon] = useState(() => readIncomingCoupon());
+  const [redeemCode,setRedeemCode] = useState('');
   const [origin,setOrigin] = useState('feed');
   const [gems,setGems] = useState({posts:[],partners:[],stats:null});
   const refreshGems = async () => setGems(await api('/gems'));
@@ -129,7 +144,7 @@ function App() {
     }
     await refreshSession();
     if (announce && created) {
-      setNotice('임시 계정이 만들어졌어요. 상단 닉네임을 눌러 로그인 키를 복사해 두면 다른 기기에서도 이어서 쓸 수 있어요.');
+      setNotice('이웃 계정이 생성되었어요. 상단 닉네임에서 로그인 키를 보관하면 다른 기기에서도 이어서 이용할 수 있어요.');
     }
   }
   function signIn() {
@@ -141,6 +156,33 @@ function App() {
     if (!session.user) await enter();
     await action();
   });
+  function dismissIncomingCoupon() {
+    setIncomingCoupon('');
+    clearCouponQuery();
+  }
+  function claimIncomingCoupon() {
+    const code = incomingCoupon;
+    if (!code) return;
+    onWrite(async () => {
+      const ticket = await api('/coupons/claim', { code });
+      dismissIncomingCoupon();
+      setPage('activity');
+      setActivityView('wallet');
+      setActivitySection('coupons');
+      setActivityShopId(String(ticket.target_shop || ''));
+      setNotice(ticket.store + '에서 쓸 옆가게 쿠폰을 내 쿠폰함에 저장했어요.');
+      window.scrollTo(0, 0);
+    });
+  }
+  function openIncomingForRedemption() {
+    const code = incomingCoupon;
+    if (!code) return;
+    dismissIncomingCoupon();
+    setRedeemCode(code);
+    setPage('activity');
+    setActivityView('redeem');
+    window.scrollTo(0, 0);
+  }
   const shared = {gems,shops,session,busy,selectShop,onWrite,refreshGems,refreshShops,refreshSession,
     openAccessReport:id=>navigate('activity','wallet',String(id),'report'),
     openWallet:(id='')=>navigate('activity','wallet',String(id),'coupons'),
@@ -149,7 +191,7 @@ function App() {
   const listView = page==='detail' ? origin : page;
   const activeTab = listView==='shops' ? 'feed' : listView;
   const currentActivity = session.shop ? activityView : 'wallet';
-  const showFullWidth = ready && !account && !error && !notice;
+  const showFullWidth = ready && !account && !error && !notice && !incomingCoupon;
   const immersive = showFullWidth && page==='feed';
   const mapLayout = showFullWidth && page==='map';
 
@@ -164,9 +206,23 @@ function App() {
       h(Button, { variant: 'account', onClick: signIn, disabled: !ready || busy }, actor || '로그인'))),
     h('main', { className: 'shell', id: 'main' },
       account && h(LoginPanel,{session,recovery,setRecovery,refresh:async()=>{await Promise.all([refreshSession(),refreshShops()]);},run,busy,close:()=>setAccount(false)}),
+      ready && incomingCoupon && h('section', { className: 'incoming-coupon-banner', 'aria-label': '받은 옆가게 쿠폰' },
+        h('div', null,
+          h('span', { className: 'incoming-coupon-tag' }, 'QR 옆가게 쿠폰 · ' + incomingCoupon),
+          h('p', null, session.shop
+            ? '사용처 점주로 로그인되어 있어요. 바로 쿠폰 조회 및 사용 확인을 진행할 수 있어요.'
+            : '버튼을 누르면 내 쿠폰함에 바로 저장되어 매장에서 QR로 제시할 수 있어요.')),
+        h('div', { className: 'incoming-coupon-actions' },
+          session.shop
+            ? h(Button, { disabled: busy, onClick: openIncomingForRedemption }, '매장 사용 확인으로 열기')
+            : h(Button, { disabled: busy, onClick: claimIncomingCoupon }, '내 쿠폰함에 바로 받기'),
+          h(Button, { variant: 'secondary', disabled: busy, onClick: dismissIncomingCoupon }, '닫기'))),
       error && h('p', { className: 'alert error', role: 'alert' }, error),
       notice && h('p', { className: 'alert', role: 'status' }, notice),
-      !ready && h('p', { className: 'empty' }, '가게를 불러오는 중이에요.'),
+      !ready && h('div', { className: 'app-boot', 'aria-busy': true },
+        h('span', { className: 'app-boot-mark', 'aria-hidden': true }),
+        h('strong', null, '숨은 보석'),
+        h('p', null, '동네 가게 안내서를 불러오는 중이에요…')),
       ready && activeTab==='feed' && h('div',{hidden:page==='detail'},
         listView==='shops' && h(ViewSwitcher,{label:'발견 목록 선택',views:discoveryViews,selected:listView,onSelect:navigate,busy}),
         listView==='shops' ? h(Shops,{shops,session,selectShop}) : h(DiscoveryFeed,{...shared,active:page==='feed'})),
@@ -191,10 +247,19 @@ function App() {
         currentActivity==='stamps' && h(StampCounter,{key:session.shop.id,shop:session.shop}),
         currentActivity==='partners' && h(PartnershipDashboard,{session,gems,busy,run,refreshSession,setNotice,swaps,
           findShop:()=>navigate('shops'),openRedemption:()=>setActivityView('redeem')}),
-        currentActivity==='redeem' && h(StoreRedemption,{shop:session.shop,run,busy}))
+        currentActivity==='redeem' && h(StoreRedemption,{shop:session.shop,run,busy,initialCode:redeemCode,onInitialConsumed:()=>setRedeemCode('')}))
     ),
     h('footer', { className: 'shell footer room-invite' },
-       h('div',{className:'footer-imprint'},h('strong',null,'숨은 보석'),h('span',null,'동네 가게 안내서'))));
+      h('div', { className: 'footer-top' },
+        h('div', { className: 'footer-imprint' },
+          h('strong', null, '숨은 보석'),
+          h('span', null, '이웃의 추천, 현장 접근성 기록, 옆가게 쿠폰으로 동네 골목 상권을 잇는 로컬 큐레이션 가이드')),
+        h('nav', { className: 'footer-nav', 'aria-label': '하단 바로가기' },
+          tabs.map(([key, label]) => h('button', { key, type: 'button', onClick: () => navigate(key) }, label)),
+          h('a', { className: 'footer-admin-link', href: location.pathname + '?manage=1#room=' + room }, '운영자 관리'))),
+      h('div', { className: 'footer-bottom' },
+        h('span', null, '© 2026 숨은 보석 · 동네 가게 안내서'),
+        h('span', null, '매장 영업시간과 메뉴는 방문 전 현장 안내를 함께 확인해 주세요.'))));
 }
 
 const route=new URLSearchParams(location.search);

@@ -1,7 +1,22 @@
 import { h, useState } from '../shared/ui.js';
-import { couponTime, makeCouponImage, practiceUrl, practiceCode } from '../shared/coupon-qr.js';
+import { couponCode, couponTime, couponUrl, makeCouponImage, practiceUrl, practiceCode } from '../shared/coupon-qr.js';
 
-function CouponDetails({ticket}) {
+const COUPON_MIN_ISSUER_PURCHASE = 5000;
+const COUPON_COMMON_TERMS = [
+  '발행 기준: 발행 가게 5,000원 이상 결제 시 영수증 1건당 1장 발행',
+  '사용 기준: 사용처 권장 최소 결제액(할인액의 2.5~3배 이상 또는 매장 별도 기준) 충족 시 적용',
+  '중복 제한: 결제(테이블) 1건당 1매 사용 · 타 할인 및 단골 도장 적립과 중복 불가',
+  '유효기간: 발급 즉시 사용 가능 · 발급일로부터 30일 이내 1회 사용',
+  '이용 안내: 결제 전 직원에게 QR/코드 제시 · 현금 환불 및 잔액 반환 불가'
+];
+
+function CouponCommonTerms({compact = false}) {
+  return h('div', {className:'coupon-terms' + (compact ? ' is-compact' : '')},
+    h('p', {className:'coupon-terms-title'}, '옆가게 쿠폰 공통 기본 조건'),
+    h('ul', null, COUPON_COMMON_TERMS.map(item => h('li', {key:item}, item))));
+}
+
+function CouponDetails({ticket, showTerms = true}) {
   const fields = [
     ['발행 가게',ticket.issuer || '기록 없음'],['사용처',ticket.store || '기록 없음'],
     ['발급 일시',couponTime(ticket.issued_at)],['사용 기한',couponTime(ticket.expires_at) || '기한 없음']
@@ -10,15 +25,18 @@ function CouponDetails({ticket}) {
   if (ticket.purchase_ref) fields.push(['영수증 번호',ticket.purchase_ref]);
   if (ticket.face_amount!=null) fields.push(['쿠폰 할인액',won(ticket.face_amount)]);
   if (ticket.purchase_amount!=null) fields.push(['구매 금액',won(ticket.purchase_amount)],['적용 할인',won(ticket.discount_amount)],['결제 금액',won(ticket.payable_amount)]);
-  return h('dl',{className:'coupon-facts'},fields.map(([label,value])=>
-    h('div',{key:label},h('dt',null,label),h('dd',null,value))));
+  return h(React.Fragment, null,
+    h('dl',{className:'coupon-facts'},fields.map(([label,value])=>
+      h('div',{key:label},h('dt',null,label),h('dd',null,value)))),
+    showTerms && h(CouponCommonTerms, {compact: true}));
 }
 
 function CouponImage({ticket}) {
   const [shareNote,setShareNote]=useState('');
   const [manualCopy,setManualCopy]=useState(false);
   const demo=practiceCode.test(ticket.code);
-  const link=demo ? practiceUrl(ticket.code) : '';
+  const partner=couponCode.test(ticket.code);
+  const link=demo ? practiceUrl(ticket.code) : partner ? couponUrl(ticket.code) : '';
   const image = React.useMemo(()=>makeCouponImage(ticket),
     [ticket.code,ticket.issuer,ticket.store,ticket.benefit,ticket.issued_at,ticket.expires_at]);
   async function share() {
@@ -35,8 +53,8 @@ function CouponImage({ticket}) {
     h('span',null,'쿠폰 코드'), h('strong',null,ticket.code),
     h('div',{className:'coupon-share-actions'},
       h('a',{href:image,download:ticket.store+'_옆가게쿠폰_'+ticket.code+'.png'},'QR 이미지 저장'),
-      demo && h('button',{type:'button',onClick:share},navigator.share?'쿠폰 공유하기':'쿠폰 링크 복사')),
-    demo && h('small',null,'저장한 QR 사진도 카카오톡으로 보낼 수 있어요.'),
+      link && h('button',{type:'button',onClick:share},navigator.share?'쿠폰 공유하기':'쿠폰 링크 복사')),
+    link && h('small',null,'기본 카메라로 QR을 찍거나 공유 링크를 열면 바로 쿠폰을 받을 수 있어요.'),
     shareNote && h('small',{role:'status'},shareNote),
     manualCopy && h('input',{value:link,readOnly:true,'aria-label':'공유할 쿠폰 링크',onFocus:e=>e.target.select()}));
 }
@@ -44,9 +62,9 @@ function CouponImage({ticket}) {
 const amountLimit=100000000;
 const won=value=>Number(value).toLocaleString('ko-KR')+'원';
 
-function MoneyField({label,name,value,onChange,required,maximum=amountLimit,placeholder}) {
+function MoneyField({label,name,value,onChange,required,minimum=1,maximum=amountLimit,placeholder}) {
   return h('label',null,h('span',null,label+' (원)'),h('input',{
-    type:'number',name,min:1,max:maximum,step:1,inputMode:'numeric',value,onChange:e=>onChange(e.target.value),required,placeholder
+    type:'number',name,min:minimum,max:maximum,step:1,inputMode:'numeric',value,onChange:e=>onChange(e.target.value),required,placeholder
   }));
 }
 
@@ -65,13 +83,16 @@ function paymentValues(form,limit=amountLimit,required=false) {
 function PaymentFields({limit=amountLimit,required=false}) {
   const [sale,setSale]=useState(''), [discount,setDiscount]=useState('');
   const amount=Number(sale), saving=Number(discount);
+  const validAmounts=Number.isSafeInteger(amount) && Number.isSafeInteger(saving) && amount<=amountLimit && saving>=1 && saving<=amount && saving<=limit;
+  const belowRecommendedSpend=validAmounts && amount < saving * 2.5;
   return h('fieldset',{className:'coupon-money'},
     h('legend',null,required?'결제 금액 입력':'금액 기록 (선택)'),
     h(MoneyField,{label:'구매 금액',name:'purchaseAmount',value:sale,onChange:setSale,required:required||!!discount,placeholder:'예: 10000'}),
     h(MoneyField,{label:'현장 할인 금액',name:'discountAmount',value:discount,onChange:setDiscount,required:required||!!sale,
       maximum:Math.min(limit,amount>0?amount:amountLimit),placeholder:'예: 1000'}),
-    Number.isSafeInteger(amount) && Number.isSafeInteger(saving) && amount<=amountLimit && saving>=1 && saving<=amount && saving<=limit
-      && h('p',{className:'coupon-payable','aria-live':'polite'},'결제 예정 금액 ',h('strong',null,won(amount-saving))));
+    validAmounts && h('p',{className:'coupon-payable','aria-live':'polite'},'결제 예정 금액 ',h('strong',null,won(amount-saving))),
+    belowRecommendedSpend && h('p',{className:'coupon-ratio-warning',role:'status'},
+      '권장 기준(할인액의 2.5배 이상 결제 · 최소 '+won(Math.ceil(saving * 2.5))+')보다 결제 금액이 적어요. 매장 혜택 조건을 확인해 주세요.'));
 }
 
-export { CouponDetails, CouponImage, MoneyField, PaymentFields, paymentValues, won };
+export { COUPON_MIN_ISSUER_PURCHASE, COUPON_COMMON_TERMS, CouponCommonTerms, CouponDetails, CouponImage, MoneyField, PaymentFields, paymentValues, won };

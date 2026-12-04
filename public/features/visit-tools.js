@@ -3,7 +3,7 @@ import {AccessReports,accessValue as valueFor} from './accessibility.js';
 import {PlaceEvidence} from './place-evidence.js';
 import {EntrancePhoto} from './entrance-photo.js';
 
-const featuredShopOrder = new Map([2026951475,2091688571,1418825189,1732008617].map((id, i) => [id, i]));
+const featuredShopOrder = new Map([2026951475,2091688571,1418825189].map((id, i) => [id, i]));
 function reportAge(report){
   if(!report?.observed_on)return '현장 확인 기록 없음';
   const age=Math.floor((Date.now()-Date.parse(report.observed_on+'T00:00:00+09:00'))/86400000);

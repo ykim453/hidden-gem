@@ -18,7 +18,7 @@ async function api(request, env, path) {
   const { catalog, shop } = await loadShops(db, room, author);
   const stmt = (sql, ...args) => db.prepare(sql).bind(...args);
   const rows = async (sql, ...args) => (await stmt(sql, ...args).all()).results;
-  const context = { request, db, room, user, author, device: author, catalog, shop, stmt, rows, path, body, write };
+  const context = { request, env, db, room, user, author, device: author, catalog, shop, stmt, rows, path, body, write };
 
   if (path.startsWith('/api/management/')) return reviewClaims(context);
   if (!write && path === '/api/session') return currentSession(context);
@@ -46,12 +46,26 @@ async function api(request, env, path) {
 
 export default {async fetch(request,env) {
   const path = new URL(request.url).pathname;
+  if (path === '/healthz') return json({ ok: true });
   if (path.startsWith('/api/')) {
     try { return await api(request,env,path); }
     catch (err) { console.error('swap-api',String(err.message)); return fail('저장소 연결을 확인 중이에요. 잠시 후 다시 시도해 주세요.',503); }
   }
   const key = path === '/' ? '/index.html' : path;
-  if (!Object.hasOwn(assets,key)) return new Response('Not found',{status:404});
-  const type = {html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',jpg:'image/jpeg',png:'image/png',txt:'text/plain; charset=utf-8'}[key.split('.').pop()];
-  return new Response(Uint8Array.from(atob(assets[key]), c => c.charCodeAt(0)),{headers:{'Content-Type':type,'Cache-Control':'no-cache','Referrer-Policy':'no-referrer'}});
+  if (!Object.hasOwn(assets,key)) return new Response('Not found',{status:404,headers:{'X-Content-Type-Options':'nosniff'}});
+  const ext = key.split('.').pop();
+  const type = {
+    html:'text/html; charset=utf-8', js:'text/javascript; charset=utf-8', css:'text/css; charset=utf-8',
+    jpg:'image/jpeg', png:'image/png', svg:'image/svg+xml', ico:'image/x-icon', txt:'text/plain; charset=utf-8'
+  }[ext] || 'application/octet-stream';
+  const cacheControl = (key.startsWith('/images/') || key.startsWith('/vendor/')) ? 'public, max-age=3600' : 'no-cache';
+  return new Response(Uint8Array.from(atob(assets[key]), c => c.charCodeAt(0)),{
+    headers:{
+      'Content-Type': type,
+      'Cache-Control': cacheControl,
+      'Referrer-Policy': 'no-referrer',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'SAMEORIGIN'
+    }
+  });
 }};

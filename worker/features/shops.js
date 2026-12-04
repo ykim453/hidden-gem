@@ -9,7 +9,7 @@ async function loadShops(db, room, author) {
     const c=approved.results.find(v=>v.shop_id===s.id);
     const saved = information.results.find(item=>item.shop_id===s.id);
     const business = saved ? {...JSON.parse(saved.details),updatedAt:saved.updated_at}
-      : {...s.business,sample:false};
+      : {...s.business,sample:Boolean(s.business?.sample)};
     const address = business.address || s.address || '';
     return {...s,address,visitGuide:address===s.address?s.visitGuide:undefined,business,claimed:!!c,benefit:c?.benefit??s.benefit??''};
   });

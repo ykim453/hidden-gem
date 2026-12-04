@@ -102,6 +102,7 @@
 
 /* 매장 QR 쿠폰 시연 모드 */
 .practice-page { min-height: 100vh; background: var(--paper); color: var(--ink); }
+.practice-page .button { border-radius: var(--t-btn-radius); }
 .practice-brand {
   background: var(--paper);
   border-bottom: 1px solid var(--border);
@@ -240,3 +241,210 @@
 .issued-history-list > summary { cursor: pointer; font-weight: 700; color: var(--ink); padding: 6px 0; }
 .coupon-claim-box { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 .coupon-claim-form { margin-top: 8px; }
+.coupon-terms {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--stone-border);
+  border-radius: var(--t-radius);
+  background: var(--stone);
+  font-size: .86rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.coupon-terms.is-compact {
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: .82rem;
+}
+.coupon-terms-title {
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+  color: var(--ink);
+}
+.coupon-terms ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+}
+.coupon-money .coupon-ratio-warning {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--coupon-border);
+  border-radius: var(--t-radius);
+  background: var(--coupon-soft);
+  color: var(--coupon-ink);
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* 메가커피식 보상 쿠폰 배너 · QR 도장 카드 · 원탭 수량/금액 선택 */
+.stamp-reward-banner {
+  display: grid;
+  gap: 4px;
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--coupon-border);
+  border-left: 3px solid var(--coupon);
+  border-radius: var(--t-radius);
+  background: var(--coupon-soft);
+}
+.stamp-reward-tag {
+  display: inline-flex;
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--coupon);
+  color: #ffffff;
+  font-size: .74rem;
+  font-weight: 700;
+}
+.stamp-reward-banner strong {
+  font-size: .96rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.stamp-reward-banner small {
+  font-size: .8rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.stamp-total-count {
+  font-size: .84rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.stamp-counter-code {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  text-align: center;
+}
+.stamp-counter-code img {
+  display: block;
+  width: min(100%, 200px);
+  height: auto;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: #ffffff;
+  image-rendering: pixelated;
+}
+.stamp-counter-scanner {
+  margin: var(--space-4) 0;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--ink);
+  border-radius: var(--t-radius);
+  background: var(--card);
+}
+.stamp-counter-scanner > h3 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.stamp-counter-scanner > .muted {
+  margin: 0 0 var(--space-3);
+  font-size: .88rem;
+  color: var(--muted);
+}
+.stamp-qty-control {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+.stamp-qty-label {
+  font-size: .86rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.stamp-qty-control input[type='number'] {
+  max-width: 120px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--t-radius);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+.quick-amount-field {
+  display: grid;
+  gap: var(--space-2);
+}
+.quick-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.quick-chip {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--t-btn-radius);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.quick-chip:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--activity-soft);
+}
+.quick-chip[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+.receipt-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+.receipt-input-row input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.incoming-coupon-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: var(--space-4) 0;
+  padding: var(--space-5);
+  border: 1px solid var(--coupon-border);
+  border-left: 4px solid var(--coupon);
+  border-radius: var(--t-radius);
+  background: var(--coupon-soft);
+}
+.incoming-coupon-tag {
+  display: inline-flex;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--coupon);
+  color: #ffffff;
+  font-size: .76rem;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.incoming-coupon-banner p {
+  margin: 0;
+  font-size: .92rem;
+  color: var(--ink);
+  line-height: 1.55;
+}
+.incoming-coupon-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

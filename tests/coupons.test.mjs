@@ -62,7 +62,7 @@ test('multiple recommendations keep one shop card and preserve all text',async()
     const shopId=2026951475;
     for(const [c,headline] of [[a,'첫 추천'],[b,'두 번째 추천']])assert.equal((await c.request('/gems/post',{shopId,headline,reason:'이웃이 직접 남긴 추천입니다.',photo:''})).status,201);
     const state=(await a.request('/gems')).data;
-    assert.equal(state.cards.length,4);assert.equal(state.cards.filter(c=>c.shop_id===shopId).length,1);
+    assert.equal(state.cards.length,7);assert.equal(state.cards.filter(c=>c.shop_id===shopId).length,1);
     assert.equal(state.cards.find(c=>c.shop_id===shopId).recommendation_count,2);
     assert.equal(state.posts.filter(p=>p.shop_id===shopId&&!p.catalog_post).length,2);
     // Existing post reactions and new shop reactions count one person only.
@@ -102,6 +102,7 @@ test('only accepted partnerships issue real coupons per sale and only the target
     assert.equal((await owner.request('/coupons/issue',input)).status,409);
     assert.equal((await issuerOwner.request('/coupons/issue',{...input,purchaseRef:'   '})).status,400);
     assert.equal((await issuerOwner.request('/coupons/issue',{...input,issuerPurchase:0})).status,400);
+    assert.equal((await issuerOwner.request('/coupons/issue',{...input,issuerPurchase:4999})).status,400);
     const issued = await issuerOwner.request('/coupons/issue',input);
     assert.equal(issued.status,200);
     assert.match(issued.data.code,/^G-[A-F0-9]{12}$/);
@@ -204,7 +205,7 @@ test('practice payments reject invalid shops, amounts, reused requests and expir
     sqlite.prepare('INSERT INTO discoveries_shops(room,name,district,category,address) VALUES(?,?,?,?,?)')
       .run('a'.repeat(32),'다른 가게','동네','카페','동네 1길');
     const catalog=(await device.request('/shops')).data;
-    assert.equal(catalog.filter(shop=>shop.practiceEligible).length,4);
+    assert.equal(catalog.filter(shop=>shop.practiceEligible).length,7);
     const custom=catalog.find(shop=>shop.name==='다른 가게');
     assert.equal(custom.practiceEligible,false);
     for (const invalid of [{issuerShopId:0},{targetShopId:'999999'},{targetShopId:issue.issuerShopId},
@@ -321,6 +322,17 @@ test('a purchase adds one stamp and a later purchase can spend ten at the same s
     assert.equal(cardOf(updated,otherShop).balance,0);
     assert.equal(cardOf((await second.request('/stamps')).data,shopId).balance,0);
     assert.equal(cardOf((await guest.request('/stamps',undefined,'b'.repeat(32))).data,shopId).balance,0);
+    // Multi-stamp earning (Mega Coffee style: e.g. 3 drinks on 1 receipt) & invalid quantity checks
+    for (const badQty of [0, -1, 11, 1.5, '3']) {
+      assert.equal((await owner.request('/stamps/transaction',{...tx('20261204-BAD','earn'),quantity:badQty})).status,400);
+    }
+    const multi=await owner.request('/stamps/transaction',{...tx('20261204-015','earn'),quantity:3});
+    assert.equal(multi.status,200);
+    assert.equal(multi.data.quantity,3);
+    assert.equal(multi.data.balance,5);
+    // Exact idempotent retry succeeds; conflicting quantity on the same receipt fails
+    assert.equal((await owner.request('/stamps/transaction',{...tx('20261204-015','earn'),quantity:3})).data.balance,5);
+    assert.equal((await owner.request('/stamps/transaction',{...tx('20261204-015','earn'),quantity:2})).status,409);
     assert.deepEqual((await guest.request('/coupons')).data,[]);
   } finally { sqlite.close(); }
 });
@@ -389,33 +401,51 @@ test('partnerships allow same-region different-category shops and reject distant
   const room = 'a'.repeat(32);
   const incheonFood = 2026951475; // 전야제 (인천 부평동 · 음식점)
   const incheonCafe = 2091688571; // 커피퐁당 (인천 만수동 · 카페)
-  const hoengseongBook = 1732008617; // 한뼘서점 (강원 횡성읍 · 책방)
   try {
     const ownerFood = await resident(DB, '전야제 점주');
     const ownerCafe = await resident(DB, '커피퐁당 점주');
-    const ownerBook = await resident(DB, '한뼘서점 점주');
-    const ownerLocal = await resident(DB, '횡성카페 점주');
+    const ownerBook = await resident(DB, '서울서점 점주');
+    const ownerLocal = await resident(DB, '서울카페 점주');
     const approve = sqlite.prepare("INSERT INTO ownership_requests(room,shop_id,member_id,benefit,status) VALUES(?,?,?,'제휴 할인','approved')");
     approve.run(room, incheonFood, (await ownerFood.request('/session')).data.user.id);
     approve.run(room, incheonCafe, (await ownerCafe.request('/session')).data.user.id);
-    approve.run(room, hoengseongBook, (await ownerBook.request('/session')).data.user.id);
+
+    // Default catalog excludes removed Hoengseong shop and only includes Incheon shops
+    const defaultShops = (await ownerFood.request('/shops')).data;
+    assert.equal(defaultShops.some(s => s.id === 1732008617), false);
+
+    // Legacy proposal referencing a removed shop does not crash /api/swaps
+    sqlite.prepare("INSERT INTO proposals(room,sender,receiver,message,status) VALUES(?,?,?,'이전 기록','accepted')")
+      .run(room, incheonFood, 1732008617);
+    assert.equal((await ownerFood.request('/swaps')).status, 200);
 
     // Same metropolitan region (인천) + different category succeeds via API
     const proposal = await ownerFood.request('/swaps', {shopId: incheonCafe, message: '인천 이웃 제휴해요'});
     assert.equal(proposal.status, 201);
     assert.equal((await ownerCafe.request('/swaps/' + proposal.data.id + '/accept', {})).status, 200);
 
-    // Distant region (인천 vs 강원 횡성군) is rejected
-    assert.equal((await ownerFood.request('/swaps', {shopId: hoengseongBook, message: '원거리 제휴'})).status, 400);
+    // Boundary check: 5,000 KRW minimum issuerPurchase succeeds
+    assert.equal((await ownerFood.request('/coupons/issue', {
+      proposalId: proposal.data.id, shopId: incheonCafe, purchaseRef: '20261204-MIN5000', issuerPurchase: 5000
+    })).status, 200);
 
-    // Resident-registered shop in same district (횡성읍) + different category succeeds
+    // Distant region (인천 vs 서울 마포구) is rejected
+    assert.equal((await ownerBook.request('/gems/post', {
+      name: '연남 책방', district: '연남동', category: '책방', address: '서울 마포구 동교로 200',
+      headline: '골목 서점', reason: '조용한 동네 책방', photo: ''
+    })).status, 201);
+    const distantBook = (await ownerBook.request('/shops')).data.find(s => s.name === '연남 책방');
+    approve.run(room, distantBook.id, (await ownerBook.request('/session')).data.user.id);
+    assert.equal((await ownerFood.request('/swaps', {shopId: distantBook.id, message: '원거리 제휴'})).status, 400);
+
+    // Resident-registered shop in same district (연남동) + different category succeeds
     assert.equal((await ownerLocal.request('/gems/post', {
-      name: '삼일로 커피', district: '횡성읍', category: '카페', address: '강원 횡성군 횡성읍 삼일로 58',
+      name: '연남 로스터스', district: '연남동', category: '카페', address: '서울 마포구 동교로 204',
       headline: '서점 옆 카페', reason: '책 사고 들르기 좋아요', photo: ''
     })).status, 201);
-    const localShop = (await ownerLocal.request('/shops')).data.find(s => s.name === '삼일로 커피');
+    const localShop = (await ownerLocal.request('/shops')).data.find(s => s.name === '연남 로스터스');
     approve.run(room, localShop.id, (await ownerLocal.request('/session')).data.user.id);
-    const localProposal = await ownerLocal.request('/swaps', {shopId: hoengseongBook, message: '같은 횡성읍 제휴'});
+    const localProposal = await ownerLocal.request('/swaps', {shopId: distantBook.id, message: '같은 연남동 제휴'});
     assert.equal(localProposal.status, 201);
 
     // Same category in same region is still rejected
@@ -576,4 +606,126 @@ test('approved shop owner can save structured menu items and invalid menu rows a
     })).status, 400);
   } finally { sqlite.close(); }
 });
+
+test('admin desk supports session login, owner approve/revoke, content moderation, and logout', async () => {
+  const {sqlite, DB} = database();
+  const room = 'a'.repeat(32);
+  const adminKey = 'b'.repeat(64);
+  const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(adminKey));
+  const ADMIN_KEY_HASH = Array.from(new Uint8Array(hashBuf), b => b.toString(16).padStart(2, '0')).join('');
+  let adminCookie = '';
+  async function adminCall(path, body, extraHeaders = {}) {
+    const res = await worker.fetch(new Request('https://hidden-gem.test/api' + path, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: {
+        'X-Swap-Room': room,
+        ...(adminCookie ? { Cookie: adminCookie } : {}),
+        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+        ...extraHeaders
+      },
+      body: body === undefined ? undefined : JSON.stringify(body)
+    }), { DB, ADMIN_KEY_HASH });
+    const setCookie = res.headers.get('set-cookie');
+    if (setCookie) adminCookie = setCookie.includes('Max-Age=0') ? '' : setCookie.split(';')[0];
+    return { status: res.status, data: await res.json(), setCookie };
+  }
+
+  try {
+    // 1. Unauthenticated requests are rejected
+    assert.deepEqual((await adminCall('/management/session')).data, { authenticated: false });
+    assert.equal((await adminCall('/management/overview')).status, 403);
+    assert.equal((await adminCall('/management/login', { key: 'c'.repeat(64) })).status, 403);
+
+    // 2. Login establishes HttpOnly cookie session
+    const login = await adminCall('/management/login', { key: adminKey });
+    assert.equal(login.status, 200);
+    assert.match(login.setCookie || '', /gem_admin=[a-f0-9]{48}; Path=\/; HttpOnly; Secure; SameSite=Strict/);
+    assert.deepEqual((await adminCall('/management/session')).data, { authenticated: true });
+
+    // 3. Create resident claim, discovery, and access report (+ neighbor check)
+    const userA = await resident(DB, '점주 후보');
+    const userB = await resident(DB, '이웃 확인자');
+    const claimRes = await userA.request('/claims', { shopId: 2026951475, benefit: '음료 1천원 할인' });
+    assert.equal(claimRes.status, 201);
+    assert.equal((await userA.request('/gems/post', { shopId: 2026951475, headline: '스팸 테스트 글', reason: '삭제 검증용 글입니다.', photo: '' })).status, 201);
+    const tinyPhoto = 'data:image/jpeg;base64,AA==';
+    assert.equal((await userA.request('/gems/access', {
+      shopId: 2026951475, photo: tinyPhoto, observedOn: '2026-12-01',
+      wheelchair: '혼자 진입 가능', threshold: '문턱 없음', stroller: '유아차 진입 가능', order: '직원 주문 가능'
+    })).status, 201);
+    const reports = (await userB.request('/gems/access/2026951475')).data;
+    assert.equal(reports.length, 1);
+    assert.equal((await userB.request('/gems/confirm', { id: reports[0].id })).status, 200);
+
+    // 4. Overview reflects pending claim, discovery, and access report
+    let overview = (await adminCall('/management/overview')).data;
+    assert.equal(overview.pendingClaims.length, 1);
+    assert.equal(overview.approvedOwners.length, 0);
+    assert.equal(overview.discoveries.length, 1);
+    assert.equal(overview.accessReports.length, 1);
+    assert.equal(overview.accessReports[0].checks, 1);
+
+    // 5. Approve claim, verify approved list, then revoke and verify re-claim works
+    assert.equal((await adminCall('/management/claims', { id: claimRes.data.id, status: 'approved' })).status, 200);
+    overview = (await adminCall('/management/overview')).data;
+    assert.equal(overview.approvedOwners.length, 1);
+    assert.equal((await userA.request('/session')).data.shop.id, 2026951475);
+
+    assert.equal((await adminCall('/management/claims', { id: claimRes.data.id, status: 'revoked' })).status, 200);
+    assert.equal((await userA.request('/session')).data.shop, null);
+    assert.equal((await userA.request('/claims', { shopId: 2026951475, benefit: '' })).status, 201);
+
+    // 6. Delete discovery and access report (with FK child access_checks)
+    assert.equal((await adminCall('/management/discoveries/delete', { id: overview.discoveries[0].id })).status, 200);
+    assert.equal((await adminCall('/management/access/delete', { id: overview.accessReports[0].id })).status, 200);
+    overview = (await adminCall('/management/overview')).data;
+    assert.equal(overview.discoveries.length, 0);
+    assert.equal(overview.accessReports.length, 0);
+
+    // 7. Logout invalidates admin session cookie
+    assert.equal((await adminCall('/management/logout', {})).status, 200);
+    assert.deepEqual((await adminCall('/management/session')).data, { authenticated: false });
+    assert.equal((await adminCall('/management/overview')).status, 403);
+  } finally { sqlite.close(); }
+});
+
+test('address-based shop recommendation creates new shop and gracefully appends when name+district already exists', async () => {
+  const { sqlite, DB } = database();
+  try {
+    const a = await resident(DB, '주소 등록 주민');
+    const b = await resident(DB, '중복 추천 주민');
+    const longAddress = '인천광역시 부평구 경원대로1367번길 42-1 1층 102호 (부평동 골목 안쪽)';
+    const created = await a.request('/gems/post', {
+      name: '골목 떡방앗간',
+      district: '부평동',
+      category: '음식점',
+      address: longAddress,
+      headline: '아침마다 갓 찐 백설기가 맛있는 곳',
+      reason: '주소 검색으로 새로 찾은 부평동 골목 방앗간입니다.',
+      photo: ''
+    });
+    assert.equal(created.status, 201);
+    const shops = (await a.request('/shops')).data;
+    const added = shops.find(s => s.name === '골목 떡방앗간' && s.district === '부평동');
+    assert.ok(added);
+    assert.equal(added.address, longAddress);
+
+    // Recommending an already-registered shop by name+district without shopId appends to that shop cleanly
+    const appended = await b.request('/gems/post', {
+      name: '전야제',
+      district: '부평동',
+      category: '음식점',
+      address: '인천 부평구 경원대로1367번길 12 1층',
+      headline: '주소 검색으로 남긴 전야제 추천',
+      reason: '이미 등록된 가게라도 오류 없이 추천글이 이어집니다.',
+      photo: ''
+    });
+    assert.equal(appended.status, 201);
+    const gems = (await b.request('/gems')).data;
+    assert.equal(gems.posts.filter(p => p.shop_id === 2026951475 && !p.catalog_post).length, 1);
+    assert.equal(gems.cards.filter(c => c.shop_id === 2026951475).length, 1);
+  } finally { sqlite.close(); }
+});
+
+
 

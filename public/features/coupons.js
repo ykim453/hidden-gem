@@ -1,9 +1,8 @@
 import { h, useEffect, useState, Button } from "../shared/ui.js";
 import { dayKST } from "../shared/dates.js";
 import { api } from "../shared/api.js";
-import { practiceUrl } from "../shared/coupon-qr.js";
 import { ShopStampSummary, StampWallet } from "./stamp-wallet.js";
-import { CouponDetails, CouponImage, PaymentFields, paymentValues, won } from "./coupon-ticket.js";
+import { CouponCommonTerms, CouponDetails, CouponImage, PaymentFields, paymentValues, won } from "./coupon-ticket.js";
 import { CouponScanner } from "./coupon-scanner.js";
 
 function partnerOffers(gems, shops, shop) {
@@ -26,14 +25,15 @@ function PartnerCoupons({gems, shops, shop, session, selectShop, busy, openPartn
     !offers.length && h('p', null, '현재 '+shop.name+'에서 받을 수 있는 옆가게 쿠폰은 없어요.'),
     offers.length > 0 && h('p', {className:'coupon-wallet-hint'},
       isOwner
-        ? '우리 매장에서 매출 1건(영수증)이 발생할 때마다 손님이 원하는 제휴 가게 1곳의 QR 쿠폰을 발행할 수 있어요.'
-        : shop.name+'에서 결제한 뒤 사장님께 원하는 제휴 가게 1곳의 옆가게 쿠폰(QR)을 요청하세요. 매출 1건당 1장 발행됩니다.'),
+        ? '우리 매장에서 5,000원 이상 결제(영수증 1건)가 발생할 때마다 손님이 원하는 제휴 가게 1곳의 QR 쿠폰을 발행할 수 있어요.'
+        : shop.name+'에서 5,000원 이상 결제한 뒤 사장님께 원하는 제휴 가게 1곳의 옆가게 쿠폰(QR)을 요청하세요. 영수증 1건당 1장 발행됩니다.'),
     offers.map(offer => {
       const partner = offer.store;
       return h('article', {key:offer.id, className:'coupon-offer'},
         h(Button, {variant:'text', onClick:() => selectShop(partner)}, partner.name),
         h('p', null, partner.benefit));
     }),
+    offers.length > 0 && h(CouponCommonTerms, {compact: true}),
     isOwner && offers.length > 0 && openPartners && h(Button, {disabled:busy, onClick:openPartners}, '내 제휴에서 매출 쿠폰 발행하기'));
 }
 
@@ -75,9 +75,10 @@ function ClaimCouponForm({onClaimed, disabled}) {
   }
 
   return h('div', {className:'coupon-claim-box'},
-    h('p', {className:'coupon-wallet-hint'}, '발행 가게에서 받은 QR 이미지는 그대로 매장에 보여 줄 수 있고, 코드를 등록하면 내 쿠폰함에서도 보관·제시할 수 있어요.'),
+    h('p', {className:'coupon-wallet-hint'}, '발행 가게의 QR을 기본 카메라로 찍거나 아래 QR 스캐너·코드 입력으로 내 쿠폰함에 바로 보관할 수 있어요.'),
+    h(CouponScanner, {onCode: scanned => claim(scanned), disabled: disabled || pending}),
     h('form', {className:'coupon-manual coupon-claim-form', onSubmit:e=>{e.preventDefault();claim(code);}},
-      h('label', null, '받은 쿠폰 코드 등록',
+      h('label', null, '받은 쿠폰 코드 직접 등록',
         h('input', {value:code, onChange:e=>setCode(e.target.value), disabled:disabled||pending,
           placeholder:'G-XXXXXXXXXXXX', required:true, maxLength:20, autoCapitalize:'characters', spellCheck:false})),
       h(Button, {type:'submit', variant:'secondary', disabled:disabled||pending}, pending?'등록 중…':'내 쿠폰함에 등록')),
@@ -95,11 +96,8 @@ function CouponWallet({session, onSignIn, busy, onVisit, shops, initialShopId}) 
           h(ClaimCouponForm, {disabled:busy, onClaimed:()=>setRefreshKey(v=>v+1)}))
         : h(React.Fragment, null,
             h('h3', null, '받은 옆가게 쿠폰'),
-            h('p', {className:'coupon-wallet-hint'}, '발행 가게에서 결제 후 받은 옆가게 QR 쿠폰은 그대로 매장에 보여 주거나, 로그인 후 코드를 등록해 보관할 수 있어요.'),
-            h(Button, {variant:'secondary', disabled:busy, onClick:onSignIn}, '로그인하고 받은 쿠폰 보관하기')),
-      h('div', {className:'practice-bridge'},
-        h('p', null, '점주 승인 없이도 발행 가게·사용 가게 역할을 나눠 QR 발급·스캔을 체험할 수 있어요.'),
-        h('a', {className:'button secondary', href:practiceUrl()}, '매장 QR 쿠폰 시연 열기'))),
+            h('p', {className:'coupon-wallet-hint'}, '발행 가게에서 받은 옆가게 QR은 기본 카메라로 찍거나 로그인 후 내 쿠폰함에 바로 저장할 수 있어요.'),
+            h(Button, {variant:'secondary', disabled:busy, onClick:onSignIn}, '로그인하고 받은 쿠폰 보관하기'))),
     h('section', {className:'coupon-wallet-group'},
       h('h3', null, '단골 재방문 도장'),
       h(StampWallet, {key:userId || 'guest', userId, ownShopId:session.shop?.id, shops, initialShopId, onSignIn, busy})));
@@ -153,11 +151,11 @@ function IssuedCoupons({userId, shops, onVisit, redeemAt, refreshKey = 0}) {
   return h('section', {className:'issued-coupons'},
     h('h3', null, redeemAt === undefined ? '받은 옆가게 쿠폰' : '이 가게에서 쓸 수 있는 쿠폰'),
     error && h('p',{role:'alert'},'최근 사용 상태를 확인하지 못했어요. '+error),
-    !coupons.length && h('p',{className:'coupon-wallet-hint'},'아직 등록한 옆가게 쿠폰이 없어요. 발행 가게에서 결제 후 받은 쿠폰 코드를 아래에 등록하면 여기에서 QR을 열 수 있어요.'),
+    !coupons.length && h('p',{className:'coupon-wallet-hint'},'아직 등록한 옆가게 쿠폰이 없어요. 발행 가게의 QR을 찍거나 아래에 코드를 등록하면 여기에서 바로 열 수 있어요.'),
     coupons.map(ticket=>h(IssuedTicket,{key:ticket.code,ticket,onVisit:shopIds.has(ticket.target_shop)?onVisit:undefined})));
 }
 
-function StoreRedemption({shop, busy}) {
+function StoreRedemption({shop, busy, initialCode = '', onInitialConsumed}) {
   const [code,setCode]=useState('');
   const [ticket,setTicket]=useState(null);
   const [error,setError]=useState('');
@@ -177,6 +175,13 @@ function StoreRedemption({shop, busy}) {
     catch (err) { setError(err.message); }
     finally { lock.current=false; setPending(false); }
   }
+
+  useEffect(() => {
+    if (!initialCode) return;
+    lookup(initialCode);
+    onInitialConsumed?.();
+  }, [initialCode]);
+
   async function redeem(event) {
     event.preventDefault();
     if (lock.current || busy || ticket?.status!=='available') return;

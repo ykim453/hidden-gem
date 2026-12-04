@@ -1,6 +1,7 @@
 import { h, useState, Button, Field, inputField, options } from "../shared/ui.js";
 import { readPhoto, PhotoField } from "../shared/photos.js";
 import { api } from "../shared/api.js";
+import { AddressSearchField } from "../shared/address-search.js";
 import { ClaimShop } from "./shop-claims.js";
 import {categories} from "./shops.js";
 import { AccessReports, accessValue } from "./accessibility.js";
@@ -14,21 +15,90 @@ import { ShopBusinessInfo, ShopMenu, ShopInformationEditor } from './shop-inform
 import { Participation } from './participation.js';
 
 function RecommendationForm({shops,shop,post,onWrite,refreshGems,refreshShops,close,busy}){
-  const [choice,setChoice]=useState(String(shop?.id||shops[0]?.id||'new'));
+  const fixedShop = shop || null;
+  const [name, setName] = useState('');
+  const [district, setDistrict] = useState('');
+  const [baseAddress, setBaseAddress] = useState('');
+  const [detailAddress, setDetailAddress] = useState('');
+  const [category, setCategory] = useState(categories[0]);
+  const [formError, setFormError] = useState('');
+
+  const fullAddress = [baseAddress.trim(), detailAddress.trim()].filter(Boolean).join(' ').slice(0, 160);
+  const matchedShop = !post && !fixedShop && name.trim() && district.trim()
+    ? shops.find(s => s.name.trim() === name.trim() && s.district.trim() === district.trim())
+    : null;
+
   async function save(e){
-    e.preventDefault(); const data=new FormData(e.currentTarget);
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    if (!post && !fixedShop) {
+      if (!fullAddress) { setFormError('주소 검색 버튼으로 가게 주소를 먼저 선택해 주세요.'); return; }
+      if (!name.trim() || !district.trim()) { setFormError('가게 이름과 동네를 입력해 주세요.'); return; }
+    }
+    setFormError('');
     onWrite(async()=>{
-      const body=Object.fromEntries(data);delete body.file;
-      body.shopId=Number(choice);body.id=post?.id;body.photo=await readPhoto(data.get('file'))||post?.photo||'';
-      await api('/gems/post',body);await Promise.all([refreshShops(),refreshGems()]);close();
+      const body = {
+        id: post?.id,
+        headline: String(data.get('headline') || ''),
+        reason: String(data.get('reason') || ''),
+        photo: await readPhoto(data.get('file')) || post?.photo || ''
+      };
+      if (!post) {
+        if (fixedShop) {
+          body.shopId = fixedShop.id;
+        } else if (matchedShop) {
+          body.shopId = matchedShop.id;
+        } else {
+          body.name = name.trim();
+          body.district = district.trim();
+          body.address = fullAddress;
+          body.category = category;
+        }
+      }
+      await api('/gems/post', body);
+      await Promise.all([refreshShops(), refreshGems()]);
+      close();
     });
   }
-  return h('form',{className:'gem-form',onSubmit:save},h('h2',null,post?'내 추천 수정':'가게 추천하기'),
-    !post && h(Field,{label:'추천할 가게'},h('select',{value:choice,onChange:e=>setChoice(e.target.value)},
-      shops.map(s=>h('option',{key:s.id,value:s.id},s.district+' · '+s.name)),h('option',{value:'new'},'새 가게 등록'))),
-    !post && choice==='new' && h(React.Fragment,null,inputField('가게 이름','name',60),inputField('동네','district',32),inputField('주소','address',90),h(Field,{label:'업종'},h('select',{name:'category'},options(categories)))),
-    inputField('한 줄 추천','headline',65,post?.headline),inputField('왜 숨은 보석인가요?','reason',500,post?.reason,true),
-    h(PhotoField),h('div',{className:'gem-actions'},h(Button,{type:'submit',disabled:busy},'추천 저장'),h(Button,{variant:'secondary',onClick:close},'닫기')));
+
+  return h('form',{className:'gem-form',onSubmit:save},
+    h('h2',null,post?'내 추천 수정':'가게 추천하기'),
+    !post && fixedShop && h('p', {className:'recommend-target-chip'},
+      h('span', null, '추천할 가게'),
+      h('strong', null, fixedShop.district + ' · ' + fixedShop.name)),
+    !post && !fixedShop && h(React.Fragment, null,
+      h(AddressSearchField, {
+        baseAddress, detailAddress, disabled: busy,
+        onSelectAddress: ({ address, district: foundDistrict }) => {
+          setBaseAddress(address);
+          if (foundDistrict) setDistrict(foundDistrict);
+          setFormError('');
+        },
+        onBaseAddressChange: value => { setBaseAddress(value); setFormError(''); },
+        onDetailAddressChange: setDetailAddress
+      }),
+      h('div', { className: 'recommend-shop-grid' },
+        h(Field, { label: '가게 이름' },
+          h('input', {
+            type: 'text', name: 'name', value: name, maxLength: 60, required: true,
+            placeholder: '예: 전야제, 모퉁이 로스터스',
+            onChange: e => setName(e.target.value)
+          })),
+        h(Field, { label: '동네' },
+          h('input', {
+            type: 'text', name: 'district', value: district, maxLength: 32, required: true,
+            placeholder: '주소 검색 시 자동 입력돼요',
+            onChange: e => setDistrict(e.target.value)
+          })),
+        h(Field, { label: '업종' },
+          h('select', { name: 'category', value: category, onChange: e => setCategory(e.target.value) }, options(categories)))),
+      matchedShop && h('p', { className: 'address-match-note', role: 'status' },
+        '이미 등록된 ‘' + matchedShop.name + ' (' + matchedShop.district + ')’ 가게가 있어요. 저장하면 해당 가게에 새 추천글이 추가돼요.')),
+    formError && h('p', { className: 'alert error', role: 'alert' }, formError),
+    inputField('한 줄 추천','headline',65,post?.headline),
+    inputField('왜 숨은 보석인가요?','reason',500,post?.reason,true),
+    h(PhotoField),
+    h('div',{className:'gem-actions'},h(Button,{type:'submit',disabled:busy},'추천 저장'),h(Button,{variant:'secondary',onClick:close},'닫기')));
 }
 function ReactionButton({p,onWrite,refreshGems,busy,kind,label,pressed}){
   return h('button',{className:'react-chip',type:'button',disabled:busy,'aria-pressed':!!pressed,onClick:()=>onWrite(async()=>{
@@ -46,7 +116,9 @@ const photoThemes = {
   '음식점': {image:'editorial-jeon.jpg', alt:'철판 위에서 노릇하게 익는 전'},
   '옷수선': {image:'atelier.jpg', alt:'수선 작업대 위의 재봉틀과 옷감'},
   '책방': {image:'bookshop.jpg', alt:'책이 빼곡하게 꽂힌 동네 서가'},
-  '카페': {image:'editorial-coffee.jpg', alt:'드리퍼에 물을 붓는 바리스타의 손'}
+  '카페': {image:'editorial-coffee.jpg', alt:'드리퍼에 물을 붓는 바리스타의 손'},
+  '공방': {image:'atelier.jpg', alt:'작업대 위의 공방 도구'},
+  '꽃집': {image:'journal-lane.jpg', alt:'햇살이 드는 동네 골목'}
 };
 const accessFilterOptions = [
   ['all','접근성 전체'],
@@ -63,6 +135,7 @@ function DiscoveryCard({shop, post, accessReport, partnerCount, featured=false, 
   const candidates = [
     post.photo && {src: post.photo, alt: shop.name + ' 주민 추천 사진', credit: ''},
     storefront && {src: storefront, alt: shop.visitGuide.photo.alt || shop.name + ' 입구 사진', credit: '© NAVER 거리뷰'},
+    shop.photo && {src: shop.photo, alt: shop.photoAlt || shop.name + ' 대표 이미지', credit: shop.photoCredit || ''},
     {src: '/images/' + theme.image, alt: '업종 이미지 · ' + theme.alt, credit: ''}
   ].filter(Boolean);
   const image = candidates.find(item => !failed.has(item.src)) || candidates[candidates.length - 1];

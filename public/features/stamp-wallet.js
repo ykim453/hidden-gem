@@ -1,5 +1,6 @@
 import { h, useEffect, useState, Button } from '../shared/ui.js';
 import { api } from '../shared/api.js';
+import { makeStampQrImage } from '../shared/coupon-qr.js';
 
 function StampCard({card, shop, threshold, ownShop, showProgress = false}) {
   const [expanded, setExpanded] = useState(false);
@@ -8,6 +9,9 @@ function StampCard({card, shop, threshold, ownShop, showProgress = false}) {
   const [error, setError] = useState('');
   const code = card.code || issuedCode;
   const discounts = card.benefit ? Math.floor(card.balance / threshold) : 0;
+  const sheetMarks = card.balance % threshold;
+  const remaining = threshold - sheetMarks;
+  const qrImage = React.useMemo(() => code ? makeStampQrImage(code) : '', [code]);
 
   async function toggleCode() {
     setError('');
@@ -31,20 +35,27 @@ function StampCard({card, shop, threshold, ownShop, showProgress = false}) {
     h('header', {className:'stamp-card-heading'},
       h('h3', null, shop.name),
       h('span', {className:discounts ? 'stamp-status available' : 'stamp-status'},
-        card.benefit ? '사용 가능 할인 '+discounts+'회' : '혜택 등록 전')),
-    h('p', {className:'stamp-balance'}, '보유 도장 ', h('strong', null, card.balance), '개'),
+        card.benefit ? (discounts ? '보상 쿠폰 '+discounts+'장 사용 가능' : '다음 보상까지 '+remaining+'개') : '혜택 등록 전')),
+    discounts > 0 && card.benefit && h('div', {className:'stamp-reward-banner'},
+      h('span', {className:'stamp-reward-tag'}, '10개 달성 보상 쿠폰 · '+discounts+'장'),
+      h('strong', null, card.benefit),
+      h('small', null, '매장에서 아래 QR을 보여 주면 도장 10개가 보상 쿠폰 1회로 사용됩니다.')),
+    h('p', {className:'stamp-balance'},
+      '현재 판 ', h('strong', null, sheetMarks + ' / ' + threshold),
+      card.balance >= threshold && h('span', {className:'stamp-total-count'}, ' (총 보유 도장 ' + card.balance + '개)')),
     h('div', {className:'stamp-marks','aria-hidden':true}, Array.from({length:threshold}, (_,i)=>
-      h('span', {className:i<card.balance?'filled':'',key:i}, i<card.balance?'✓':''))),
-    card.benefit && h('p', {className:'stamp-benefit'}, '도장 '+threshold+'개 사용 시 · '+card.benefit),
+      h('span', {className:i<sheetMarks?'filled':'',key:i}, i<sheetMarks?'✓':String(i+1)))),
+    card.benefit && h('p', {className:'stamp-benefit'}, '도장 '+threshold+'개 완성 시 · '+card.benefit),
     showProgress && card.benefit && !ownShop && h('p', {className:'shop-stamp-progress'},
-      discounts ? '다음 방문에 도장 '+threshold+'개를 써서 할인받을 수 있어요.'
-        : '다음 할인까지 도장 '+(threshold-card.balance)+'개 남았어요.'),
+      discounts ? '지금 바로 보상 쿠폰 '+discounts+'장을 쓰거나 도장을 더 모을 수 있어요.'
+        : '다음 보상 쿠폰까지 도장 '+remaining+'개 남았어요.'),
     card.benefit && !ownShop && h('button', {
       type:'button',className:'stamp-code-button',disabled:issuing,'aria-expanded':expanded,
       onClick:toggleCode
-    }, issuing?'코드 준비 중…':expanded?'코드 닫기':'매장에 보여줄 코드'),
+    }, issuing?'QR 준비 중…':expanded?'QR·코드 닫기':'매장에 보여줄 QR · 코드'),
     expanded && code && h('div', {className:'stamp-counter-code'},
-      h('span', null, '적립·할인용 코드'),
+      qrImage && h('img', {src:qrImage, alt:shop.name+' 단골 도장 카드 QR', width:200, height:200}),
+      h('span', null, '적립·보상 사용용 도장 카드 코드'),
       h('strong', null, code.match(/.{1,4}/g).join(' '))),
     error && h('p', {role:'alert'}, error));
 }
@@ -96,8 +107,8 @@ function ShopStampSummary({shop, session, onSignIn, busy}) {
     !userId && benefit && h('p', {className:'shop-stamp-benefit'}, shop.name+' · '+benefit),
     benefit === '' && h('p', {className:'shop-stamp-program'}, '아직 '+shop.name+'에서 등록한 도장 혜택이 없어요.'),
     h('dl', {className:'shop-coupon-terms'},
-      h('div', null, h('dt', null, '적립 방법'), h('dd', null, '참여 매장에서 결제할 때마다 도장 1개')),
-      h('div', null, h('dt', null, '사용 방법'), h('dd', null, '같은 매장을 다시 방문해 도장 '+threshold+'개로 할인 1회'))),
+      h('div', null, h('dt', null, '적립 방법'), h('dd', null, '참여 매장에서 결제 시 QR을 보여 주면 수량만큼 도장 적립')),
+      h('div', null, h('dt', null, '사용 방법'), h('dd', null, '도장 '+threshold+'개가 모이면 보상 쿠폰 1회로 사용'))),
     !userId && h(Button, {onClick:onSignIn, disabled:busy, variant:'secondary'}, '로그인하고 내 도장 확인'),
     userId && !wallet && !error && h('p', {role:'status'}, '내 도장을 불러오는 중이에요.'),
     error && h('div', null, h('p', {role:'alert'}, error),

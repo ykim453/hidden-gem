@@ -42,8 +42,8 @@ async function handleCoupons({ db, room, author, shop, catalog, path, body, writ
     if(!isText(body.purchaseRef,64)) return fail('매출 건을 구분할 영수증 번호를 64자 이내로 입력해 주세요.');
     const purchaseRef = body.purchaseRef.trim().normalize('NFC');
     const issuerPurchase = body.issuerPurchase;
-    if(!Number.isSafeInteger(issuerPurchase) || issuerPurchase < 1 || issuerPurchase > 100000000){
-      return fail('발행 가게 구매 금액을 1원~1억 원의 정수로 입력해 주세요.');
+    if(!Number.isSafeInteger(issuerPurchase) || issuerPurchase < 5000 || issuerPurchase > 100000000){
+      return fail('옆가게 쿠폰은 발행 가게에서 5,000원 이상(최대 1억 원) 결제한 매출부터 발행할 수 있어요.');
     }
     for (let attempt = 0; attempt < 3; attempt++) {
       const inserted = await db.prepare(`INSERT INTO visitor_coupons

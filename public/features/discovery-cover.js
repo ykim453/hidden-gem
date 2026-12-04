@@ -1,12 +1,11 @@
 import {h} from '../shared/ui.js';
 
-function DiscoveryCover({shops=[],selectShop,searchText,onSearchTextChange,onSearch,onBrowse,onDirectory,onMap,shopCount=0,accessCount=0,partnerCount=0}) {
+function DiscoveryCover({searchText,onSearchTextChange,onSearch,onBrowse,onDirectory,onMap,shopCount=0,accessCount=0,partnerCount=0}) {
   const stats=[
     shopCount>0 && '등록 가게 '+shopCount+'곳',
     accessCount>0 && '입구 현장 기록 '+accessCount+'곳',
     partnerCount>0 && '옆가게 제휴 '+partnerCount+'곳'
   ].filter(Boolean).join(' · ');
-  const featured=shops.filter(shop=>shop.visitGuide).slice(0,4);
 
   return h('header',{className:'discovery-hero'},
     h('div',{className:'discovery-hero-inner'},
@@ -35,12 +34,7 @@ function DiscoveryCover({shops=[],selectShop,searchText,onSearchTextChange,onSea
         h('img',{src:'/images/alley-cover.jpg',alt:'저녁 불빛이 켜진 따뜻한 동네 골목 풍경',loading:'eager',decoding:'async'}),
         h('figcaption',{className:'discovery-hero-caption'},
           h('span',{className:'hero-caption-tag'},'동네 현장 기록'),
-          h('strong',null,stats || '이웃이 직접 걸어 보고 남긴 골목 안내서')))),
-    featured.length>0 && selectShop && h('div',{className:'hero-directory',role:'group','aria-label':'주요 가게 바로가기'},
-      featured.map((shop,index)=>h('button',{type:'button',key:shop.id,className:'hero-directory-item',onClick:()=>selectShop(shop)},
-        h('span',{className:'hero-directory-head'},
-          h('span',{className:'hero-directory-index'},String(index+1).padStart(2,'0')),
-          h('small',null,shop.district+' · '+shop.visitGuide.purpose)),
-        h('strong',null,shop.name)))));
+          h('strong',null,stats || '이웃이 직접 걸어 보고 남긴 골목 안내서')))));
 }
 export {DiscoveryCover};
+

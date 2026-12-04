@@ -47,8 +47,8 @@ test('optional facilities persist for the selected shop and room without inventi
   assert.equal((await a.request('/gems')).data.access[0].details.toilet,'장애인 화장실 없음');
   const old=await a.request('/gems/access',{...base,shopId:1418825189,threshold:'문턱 없음'});assert.equal(old.status,201);
   const oldRecord=(await a.request('/gems/access/'+1418825189)).data[0];assert.equal(oldRecord.details.ramp,'모름');assert.equal(oldRecord.details.doorWidth,undefined);
-  assert.equal((await a.request('/gems/access',{...base,shopId:1732008617,threshold:'경사로 있음'})).status,201);
-  assert.equal((await a.request('/gems/access/'+1732008617)).data[0].details.ramp,'경사로 있음');
+  assert.equal((await a.request('/gems/access',{...base,shopId:2091688571,threshold:'경사로 있음'})).status,201);
+  assert.equal((await a.request('/gems/access/'+2091688571)).data[0].details.ramp,'경사로 있음');
  }finally{sqlite.close();}
 });
 test('invalid, contradictory and unverified facility reports do not get stored',async()=>{

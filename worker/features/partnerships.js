@@ -26,11 +26,12 @@ async function handlePartnerships({ db, room, author, shop, catalog, path, body,
       (SELECT count(*) FROM visitor_coupons c WHERE c.proposal_id=p.id AND c.issuer_shop=?) AS issued,
       (SELECT count(*) FROM visitor_coupons c WHERE c.proposal_id=p.id AND c.target_shop=? AND c.used_at IS NOT NULL) AS redeemed
       FROM proposals p WHERE room=? AND (sender=? OR receiver=?) ORDER BY id DESC`).bind(shop.id,shop.id,room,shop.id,shop.id).all();
-    return json(results.map(r => {
+    return json(results.flatMap(r => {
       const isProposer = r.sender === shop.id;
       const partner = catalog.find(s => s.id === (isProposer ? r.receiver : r.sender));
-      return {id:r.id,status:r.status,message:r.message,isProposer,partnerId:partner.id,partner:partner.name,ownBenefit:shop.benefit,partnerBenefit:partner.benefit,
-        issued:r.issued,redeemed:r.redeemed};
+      if (!partner) return [];
+      return [{id:r.id,status:r.status,message:r.message,isProposer,partnerId:partner.id,partner:partner.name,ownBenefit:shop.benefit,partnerBenefit:partner.benefit,
+        issued:r.issued,redeemed:r.redeemed}];
     }));
   }
   if (write && path === '/api/swaps') {

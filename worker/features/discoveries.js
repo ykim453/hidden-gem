@@ -50,12 +50,17 @@ async function handleDiscoveries({ db, room, path, write, body, author, user, sh
     }
     if (currentShop) await stmt('INSERT INTO discoveries(room,shop_id,author,nickname,headline,reason,photo,owner_post) VALUES(?,?,?,?,?,?,?,?)',room,currentShop.id,...values,Number(shop?.id===currentShop.id)).run();
     else {
-      if (![body.name,body.district,body.category,body.address].every(s=>isText(s,90))) return fail('새 가게의 이름, 동네, 업종, 주소를 입력해 주세요.');
+      if (!isText(body.name,90)||!isText(body.district,90)||!isText(body.category,90)||!isText(body.address,160)) {
+        return fail('새 가게의 이름, 동네, 업종, 주소를 입력해 주세요.');
+      }
       const name=body.name.trim(),district=body.district.trim();
       const existing=catalog.find(s=>s.name===name && s.district===district);
-      if (existing) return fail('이미 등록된 가게예요. 목록에서 선택해 주세요.',409);
-      await db.batch([stmt('INSERT OR IGNORE INTO discoveries_shops(room,name,district,category,address) VALUES(?,?,?,?,?)',room,name,district,body.category.trim(),body.address.trim()),
-        stmt('INSERT INTO discoveries(room,shop_id,author,nickname,headline,reason,photo) SELECT room,id+1000,?,?,?,?,? FROM discoveries_shops WHERE room=? AND name=? AND district=?',...values,room,name,district)]);
+      if (existing) {
+        await stmt('INSERT INTO discoveries(room,shop_id,author,nickname,headline,reason,photo,owner_post) VALUES(?,?,?,?,?,?,?,?)',room,existing.id,...values,Number(shop?.id===existing.id)).run();
+      } else {
+        await db.batch([stmt('INSERT OR IGNORE INTO discoveries_shops(room,name,district,category,address) VALUES(?,?,?,?,?)',room,name,district,body.category.trim(),body.address.trim()),
+          stmt('INSERT INTO discoveries(room,shop_id,author,nickname,headline,reason,photo) SELECT room,id+1000,?,?,?,?,? FROM discoveries_shops WHERE room=? AND name=? AND district=?',...values,room,name,district)]);
+      }
     }
     return json({ok:true},201);
   }

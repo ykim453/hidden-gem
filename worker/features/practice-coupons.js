@@ -15,7 +15,9 @@ function practiceAmount(value) {
 }
 
 function practiceTicket(row) {
-  return {...row, issuer: practiceShop(row.issuer_shop).name, store: practiceShop(row.target_shop).name,
+  return {...row,
+    issuer: practiceShop(row.issuer_shop)?.name || '등록 해제된 가게',
+    store: practiceShop(row.target_shop)?.name || '등록 해제된 가게',
     benefit: row.face_amount.toLocaleString('ko-KR') + '원 할인 쿠폰'};
 }
 

@@ -1,10 +1,11 @@
 import { h, useEffect, useState, Button, Field } from "../shared/ui.js";
 import { api } from "../shared/api.js";
 import { samePartnershipArea } from "../shared/shop-location.js";
-import { practiceUrl } from "../shared/coupon-qr.js";
+import { defaultReceiptRef } from "../shared/coupon-qr.js";
 import { dayKST } from "../shared/dates.js";
-import { CouponDetails, CouponImage, MoneyField } from "./coupon-ticket.js";
+import { COUPON_MIN_ISSUER_PURCHASE, CouponCommonTerms, CouponDetails, CouponImage, MoneyField } from "./coupon-ticket.js";
 
+const quickPurchaseAmounts = [5000, 10000, 15000, 20000, 30000];
 const statusLabel = { pending: '수락 대기', accepted: '수락 완료', completed: '스왑 완료' };
 function ShopDetail({ shop, session, onPropose, busy }) {
   const [message, setMessage] = useState('');
@@ -47,7 +48,7 @@ function IssuedRecordCard({ ticket }) {
       h('h4', null, ticket.store + (ticket.purchase_ref ? ' · ' + ticket.purchase_ref : '')),
       h('span', { className: 'coupon-state' }, status)),
     h('p', { className: 'coupon-benefit' }, ticket.benefit),
-    h(CouponDetails, { ticket }),
+    h(CouponDetails, { ticket, showTerms: false }),
     available && h('button', { type: 'button', className: 'coupon-qr-toggle', 'aria-expanded': open, onClick: () => setOpen(!open) }, open ? 'QR 접기' : '손님에게 QR 보기'),
     available && open && h(CouponImage, { ticket }));
 }
@@ -56,7 +57,7 @@ function PartnerCouponIssuer({ shop, swaps, busy, onIssued }) {
   const accepted = swaps.filter(item => item.status === 'accepted' && item.partnerBenefit?.trim());
   const [selectedId, setSelectedId] = useState(() => accepted[0] ? String(accepted[0].id) : '');
   const [issuerPurchase, setIssuerPurchase] = useState('');
-  const [purchaseRef, setPurchaseRef] = useState('');
+  const [purchaseRef, setPurchaseRef] = useState(() => defaultReceiptRef());
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [latest, setLatest] = useState(null);
@@ -89,8 +90,8 @@ function PartnerCouponIssuer({ shop, swaps, busy, onIssued }) {
     if (pending || busy || !activeProposal) return;
     const amount = Number(issuerPurchase);
     const ref = purchaseRef.trim();
-    if (!Number.isSafeInteger(amount) || amount < 1 || amount > 100000000) {
-      setError('발행 가게 구매 금액을 1원~1억 원의 정수로 입력해 주세요.');
+    if (!Number.isSafeInteger(amount) || amount < COUPON_MIN_ISSUER_PURCHASE || amount > 100000000) {
+      setError('옆가게 쿠폰은 우리 매장에서 5,000원 이상(최대 1억 원) 결제한 매출부터 발행할 수 있어요.');
       return;
     }
     if (!ref) {
@@ -107,7 +108,7 @@ function PartnerCouponIssuer({ shop, swaps, busy, onIssued }) {
       });
       setLatest(ticket);
       setIssuerPurchase('');
-      setPurchaseRef('');
+      setPurchaseRef(defaultReceiptRef());
       await Promise.all([loadHistory(), onIssued()]);
     } catch (err) {
       setError(err.message);
@@ -118,19 +119,27 @@ function PartnerCouponIssuer({ shop, swaps, busy, onIssued }) {
 
   return h('section', { className: 'partner-coupon-issuer' },
     h('h3', null, '매출 확인 후 옆가게 QR 쿠폰 발행'),
-    h('p', { className: 'muted' }, shop.name + '에서 일정 기준 이상 결제한 손님에게 매출 1건(영수증)당 원하는 제휴 가게 1곳의 쿠폰 1장을 발행합니다. 2번 결제하면 원하는 제휴 가게로 총 2장을 발행할 수 있어요.'),
+    h('p', { className: 'muted' }, shop.name + '에서 5,000원 이상 결제한 손님에게 영수증 1건당 원하는 제휴 가게 1곳의 쿠폰 1장을 발행합니다. 2번 결제하면 원하는 제휴 가게로 총 2장을 발행할 수 있어요.'),
     h('form', { className: 'gem-form', onSubmit: submit },
       h(Field, { label: '손님이 선택한 사용처 (제휴 가게)' },
         h('select', { value: activeProposal ? String(activeProposal.id) : '', disabled: busy || pending, onChange: e => setSelectedId(e.target.value) },
           accepted.map(item => h('option', { key: item.id, value: String(item.id) }, item.partner + ' · ' + item.partnerBenefit)))),
-      h(MoneyField, { label: '우리 매장 구매 금액', name: 'issuerPurchase', value: issuerPurchase, onChange: setIssuerPurchase, required: true, placeholder: '예: 15000' }),
-      h(Field, { label: '영수증 번호 (매출 1건당 1장)' },
-        h('input', { value: purchaseRef, onChange: e => setPurchaseRef(e.target.value), maxLength: 64, required: true, disabled: busy || pending,
-          autoComplete: 'off', placeholder: '예: 20261204-0037' })),
+      h('div', { className: 'quick-amount-field' },
+        h(MoneyField, { label: '우리 매장 구매 금액 (5,000원 이상)', name: 'issuerPurchase', value: issuerPurchase, onChange: setIssuerPurchase, required: true, minimum: COUPON_MIN_ISSUER_PURCHASE, placeholder: '예: 15000' }),
+        h('div', { className: 'quick-chip-row', role: 'group', 'aria-label': '구매 금액 빠른 선택' },
+          quickPurchaseAmounts.map(value => h('button', {
+            key: value, type: 'button', className: 'quick-chip', 'aria-pressed': String(value) === issuerPurchase,
+            disabled: busy || pending, onClick: () => setIssuerPurchase(String(value))
+          }, (value / 1000).toLocaleString('ko-KR') + '천원')))),
+      h(Field, { label: '영수증 번호 (자동 생성 · 필요 시 수정)' },
+        h('div', { className: 'receipt-input-row' },
+          h('input', { value: purchaseRef, onChange: e => setPurchaseRef(e.target.value), maxLength: 64, required: true, disabled: busy || pending,
+            autoComplete: 'off', placeholder: '예: 20261204-183512-42' }),
+          h('button', { type: 'button', className: 'quick-chip', disabled: busy || pending, onClick: () => setPurchaseRef(defaultReceiptRef()) }, '새 번호'))),
       h(Button, { type: 'submit', disabled: busy || pending }, pending ? '발행 중…' : '옆가게 QR 쿠폰 발행')),
     error && h('p', { role: 'alert', className: 'coupon-feedback' }, error),
     latest && h('div', { className: 'issued-latest' },
-      h('h4', null, '방금 발행한 쿠폰 — QR을 보여 주거나 저장해 손님께 전달하세요'),
+      h('h4', null, '방금 발행한 쿠폰 — 손님이 카메라로 QR을 찍거나 공유 링크로 바로 받을 수 있어요'),
       h(CouponImage, { ticket: latest }),
       h(CouponDetails, { ticket: latest })),
     history && history.length > 0 && h('details', { className: 'issued-history-list' },
@@ -153,10 +162,12 @@ function PartnershipDashboard({session,gems,busy,run,refreshSession,findShop,ope
         h('div', { className: 'section-head' },
           h('h2', null, '내 제휴'),
           h(Button, { variant: 'secondary', disabled: busy, onClick: () => run(refreshSession) }, '새로고침')),
-        h('p', { className: 'muted' }, '같은 동네 또는 같은 지역의 다른 업종 가게와 제휴를 맺으면, 매장 매출 1건(영수증)당 손님이 원하는 제휴 가게 1곳의 QR 쿠폰을 발행할 수 있어요. (단골 재방문 도장은 ‘매장 도장 관리’에서 별도 운영)'),
+        h('p', { className: 'muted' }, '같은 동네 또는 같은 지역의 다른 업종 가게와 제휴를 맺으면, 매장 5,000원 이상 매출 1건(영수증)당 손님이 원하는 제휴 가게 1곳의 QR 쿠폰을 발행할 수 있어요. (단골 재방문 도장은 ‘매장 도장 관리’에서 별도 운영)'),
         h('form', {className:'gem-form',onSubmit:saveBenefit},
           h(Field,{label:'옆가게에서 소개받은 손님에게 제공할 혜택'},
-            h('input',{name:'benefit',key:session.shop.id+'-'+benefit,defaultValue:benefit,maxLength:80,required:true})),
+            h('input',{name:'benefit',key:session.shop.id+'-'+benefit,defaultValue:benefit,maxLength:80,required:true,
+              placeholder:'예: 15,000원 이상 주문 시 2,000원 할인'})),
+          h(CouponCommonTerms, {compact: true}),
           h(Button,{type:'submit',variant:'secondary',disabled:busy},benefit?'제휴 혜택 수정':'제휴 혜택 등록')),
         gems.stats && h('p',{className:'coupon-preview'},session.shop.name+' · 가보고 싶어요 '+gems.stats.total+'명 (최근 7일 '+gems.stats.week+'명)'),
         h(PartnerCouponIssuer, { shop: session.shop, swaps, busy, onIssued: refreshSession }),
@@ -168,10 +179,7 @@ function PartnershipDashboard({session,gems,busy,run,refreshSession,findShop,ope
                 setNotice('제휴를 수락했어요. 이제 매출 확인 후 옆가게 QR 쿠폰을 발행할 수 있어요.');
               })
             }))) : h('div', { className: 'empty' }, h('p', null, '아직 주고받은 제안이 없어요.'),
-              h(Button, { variant: 'secondary', onClick: findShop }, '협업할 가게 찾기')),
-        h('div', { className: 'practice-bridge' },
-          h('p', null, '점주 승인 없이도 매장 간 QR 발급·스캔 과정을 미리 체험해 볼 수 있어요.'),
-          h('a', { className: 'button secondary', href: practiceUrl() }, '매장 QR 쿠폰 시연 열기')));
+              h(Button, { variant: 'secondary', onClick: findShop }, '협업할 가게 찾기')));
 }
 
 export { ShopDetail, PartnershipDashboard };

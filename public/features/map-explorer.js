@@ -16,7 +16,15 @@ function useShopPhotos(shop, posts) {
     const { localUrl, url, title, alt } = guide.photo;
     const src = localUrl && !failed.has(localUrl) ? localUrl : url;
     if (src && !sources.includes(src)) photos.push({
-      src, alt, caption: title + ' · ' + guide.filmed + ' 촬영', credit: '© NAVER 거리뷰', link: guide.streetUrl
+      src, alt, caption: title + ' · ' + guide.filmed + ' 촬영', credit: '© NAVER 거리뷰', thumbCredit: '© NAVER', link: guide.streetUrl
+    });
+  } else if (shop.photo && !sources.includes(shop.photo)) {
+    photos.push({
+      src: shop.photo,
+      alt: shop.photoAlt || (shop.name + ' 대표 이미지'),
+      caption: shop.photoCredit ? (shop.photoCredit + ' 이미지') : '가게 대표 이미지',
+      credit: shop.photoCredit || '',
+      thumbCredit: shop.photoCredit || ''
     });
   }
   return {
@@ -34,7 +42,7 @@ function MapResultPhoto({ shop, posts }) {
   return h('div', { className:'map-result-image', 'aria-hidden':true },
     photo ? h(React.Fragment, null,
       h('img', {src:photo.src, alt:'', loading:'lazy', onError}),
-      photo.credit && h('small', {className:'map-thumb-credit'}, '© NAVER'))
+      photo.thumbCredit && h('small', {className:'map-thumb-credit'}, photo.thumbCredit))
       : h(ShopArt, {shop}));
 }
 
