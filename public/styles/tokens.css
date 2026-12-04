@@ -1,59 +1,75 @@
-/* 숨은 보석 공통 디자인 토큰 및 기본 초기화 (안 A: 산뜻한 동네 생활 앱 · White / Forest Green / Warm Orange) */
+/* 숨은 보석 공통 디자인 토큰 및 기본 초기화 (안 B: 모던 동네 큐레이션 매거진 · Off-White / Charcoal / Terracotta) */
 :root {
   color-scheme: light;
-  --paper: #f7f8fa;
+  --paper: #fafaf8;
+  --stone: #f3f1eb;
+  --stone-border: #e3e0d7;
   --card: #ffffff;
-  --ink: #191f28;
-  --muted: #5c6672;
-  --border: #e5e8eb;
-  --green: #1b7f5c;
-  --green-hover: #15674a;
-  --sage: #e8f5ef;
-  --soft-green: #eaf6f1;
-  --coupon: #e86a33;
-  --coupon-ink: #b94815;
-  --coupon-soft: #fff3ec;
-  --coupon-border: #ffd6c2;
-  --night: #15352a;
-  --bronze: #e86a33;
-  --activity-soft: #f0f7f4;
-  --activity-selected: #dff2ea;
-  --journal-paper: #f7f8fa;
-  --edition-width: min(1160px, calc(100% - clamp(32px, 6vw, 80px)));
+  --ink: #18181b;
+  --muted: #63636c;
+  --border: #e4e4e7;
+  --green: #18181b;
+  --green-hover: #3f3f46;
+  --sage: #eef2f0;
+  --soft-green: #f2f2ef;
+  --access: #465a54;
+  --access-soft: #edf2f0;
+  --access-border: #cedad6;
+  --coupon: #d95d39;
+  --coupon-ink: #b84524;
+  --coupon-soft: #fdf2ee;
+  --coupon-border: #f1ccc0;
+  --night: #18181b;
+  --bronze: #d95d39;
+  --activity-soft: #f4f4f1;
+  --activity-selected: #eaeae5;
+  --journal-paper: #f3f1eb;
+  --gutter: clamp(16px, 3.5vw, 40px);
+  --edition-width: min(1200px, calc(100% - var(--gutter) * 2));
+  --reading-width: 840px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
   --sans: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+  --editorial-serif: 'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', Georgia, var(--sans);
   --serif: var(--sans);
 
   /* 테마 매핑 토큰 */
   --t-bg: var(--paper);
-  --t-bridge: rgba(25, 31, 40, .06);
+  --t-bridge: rgba(24, 24, 27, .06);
   --t-head: var(--ink);
   --t-muted: var(--muted);
-  --t-accent: var(--green);
+  --t-accent: var(--ink);
   --t-rule: var(--border);
-  --t-line: #d1d6db;
+  --t-line: #c7c7ce;
   --t-card: var(--card);
-  --t-photo: #eef1f4;
+  --t-photo: #efefe9;
   --t-border: var(--border);
   --t-card-head: var(--ink);
   --t-card-muted: var(--muted);
-  --t-card-accent: var(--green);
-  --t-radius: 16px;
-  --t-shadow: 0 2px 10px rgba(25, 31, 40, .05);
-  --t-shadow-hover: 0 10px 26px rgba(25, 31, 40, .09);
-  --t-btn: var(--green);
+  --t-card-accent: var(--coupon);
+  --t-radius: 4px;
+  --t-shadow: none;
+  --t-shadow-hover: 0 8px 24px rgba(24, 24, 27, .06);
+  --t-btn: #18181b;
   --t-btn-fg: #ffffff;
-  --t-btn-line: var(--green);
-  --t-btn-hover: var(--green-hover);
+  --t-btn-line: #18181b;
+  --t-btn-hover: #3f3f46;
   --t-btn-hover-fg: #ffffff;
-  --t-btn-radius: 12px;
-  --t-feature: #163d30;
-  --t-feature-line: #2f7d61;
+  --t-btn-radius: 4px;
+  --t-feature: #18181b;
+  --t-feature-line: #3f3f46;
   --t-feature-head: #ffffff;
-  --t-feature-muted: #d7ede4;
-  --t-feature-accent: #ffcfb8;
-  --t-nav: rgba(255, 255, 255, .96);
-  --t-nav-fg: #6b7684;
-  --t-nav-active: var(--green);
+  --t-feature-muted: #d4d4d8;
+  --t-feature-accent: #f3b8a6;
+  --t-nav: rgba(250, 250, 248, .96);
+  --t-nav-fg: #71717a;
+  --t-nav-active: #18181b;
   --t-head-font: var(--sans);
   --t-texture: none;
 
@@ -80,6 +96,6 @@ h1, h2, h3, p { margin: 0; }
 [hidden] { display: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }

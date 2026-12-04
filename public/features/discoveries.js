@@ -56,7 +56,7 @@ const accessFilterOptions = [
   ['stroller','유아차 진입']
 ];
 
-function DiscoveryCard({shop, post, accessReport, partnerCount, selectShop, onWrite, refreshGems, busy}) {
+function DiscoveryCard({shop, post, accessReport, partnerCount, featured=false, selectShop, onWrite, refreshGems, busy}) {
   const theme = photoThemes[shop.category] || {image:'alley-cover.jpg', alt:'저녁의 동네 골목'};
   const storefront = shop.visitGuide?.photo?.localUrl || '';
   const [failed, setFailed] = useState(() => new Set());
@@ -69,13 +69,14 @@ function DiscoveryCard({shop, post, accessReport, partnerCount, selectShop, onWr
   const hasResidentRec = post.recommendation_count > 0;
   const quote = hasResidentRec ? post.headline : (shop.visitGuide?.highlight || shop.description || post.reason);
 
-  return h('article', {className:'discovery-card'},
+  return h('article', {className:'discovery-card'+(featured?' is-featured':'')},
     h('button', {type:'button', className:'discovery-card-trigger', onClick:()=>selectShop(shop), 'aria-label':shop.name+' 상세 보기'},
       h('span', {className:'discovery-card-media'},
         h('img', {
-          src: image.src, alt: image.alt, loading: 'lazy', decoding: 'async',
+          src: image.src, alt: image.alt, loading: featured ? 'eager' : 'lazy', decoding: 'async',
           onError: () => setFailed(prev => new Set([...prev, image.src]))
         }),
+        featured && h('span', {className:'discovery-spotlight-tag'}, '이웃의 주목 가게'),
         image.credit && h('small', {className:'discovery-card-credit'}, image.credit)),
       h('span', {className:'discovery-card-body'},
         h('span', {className:'discovery-card-meta'}, shop.district + ' · ' + shop.category),
@@ -155,10 +156,12 @@ function DiscoveryFeed(props){
     entries.sort((a,b)=>(b.post.want - a.post.want) || (b.post.recommendation_count - a.post.recommendation_count));
   }
   const hasFilters = Boolean(normalizedQuery || category!=='all' || district!=='all' || accessFilter!=='all' || sortBy!=='recent');
+  const partnerShopCount = shops.filter(shop => partnerOffers(gems, shops, shop).length > 0).length;
 
   return h('section',{className:'discovery neighborhood-gazette',ref:motionRoot},
-    h(DiscoveryCover,{searchText,onSearchTextChange:setSearchText,onSearch:showDirectory,onBrowse:browseRecommendations,
-      onDirectory:props.browseShops,onMap:props.browseMap,active:props.active,paused:motionPaused,forceMotion,onToggleMotion:()=>setMotionPreference(motionPaused)}),
+    h(DiscoveryCover,{shops,selectShop,searchText,onSearchTextChange:setSearchText,onSearch:showDirectory,onBrowse:browseRecommendations,
+      onDirectory:props.browseShops,onMap:props.browseMap,shopCount:shops.length,accessCount:accessMap.size,partnerCount:partnerShopCount,
+      active:props.active,paused:motionPaused,forceMotion,onToggleMotion:()=>setMotionPreference(motionPaused)}),
     h('section',{className:'shop-collection discovery-directory',ref:feedHeading,tabIndex:-1,'aria-label':'동네 가게 추천 목록'},
       h('div',{className:'discovery-controls'},
         h('div',{className:'discovery-controls-head'},
@@ -186,7 +189,7 @@ function DiscoveryFeed(props){
           hasFilters && h('button',{type:'button',className:'discovery-reset',onClick:clearAllFilters},'조건 초기화'))),
       entries.length > 0
         ? h('div',{className:'discovery-card-grid'},
-            entries.map(entry=>h(DiscoveryCard,{key:entry.shop.id,...entry,selectShop,onWrite,refreshGems,busy})))
+            entries.map((entry,index)=>h(DiscoveryCard,{key:entry.shop.id,...entry,featured:index===0 && entries.length>=3,selectShop,onWrite,refreshGems,busy})))
         : h('div',{className:'collage-empty'},
             h('p',null,'선택한 조건에 맞는 가게가 아직 없어요. 조건을 초기화하거나 새 가게를 추천해 보세요.'),
             hasFilters && h(Button,{variant:'secondary',onClick:clearAllFilters},'조건 초기화'))),

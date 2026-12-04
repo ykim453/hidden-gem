@@ -73,10 +73,10 @@ Node.js 22.13 이상에서 `npm start`를 실행하고 http://localhost:3000 을
 
 ## 화면 디자인 수정
 
-발견 첫 화면은 밝고 컴팩트한 검색 히어로([discovery-cover.js](public/features/discovery-cover.js)), 알약형 업종·동네·접근성 필터와 실제 가게 카드 피드([discoveries.js](public/features/discoveries.js))로 구성됩니다. 스타일은 [index.html](public/index.html)에서 **4개 계층 파일**([tokens.css](public/styles/tokens.css), [layout.css](public/styles/layout.css), [pages.css](public/styles/pages.css), [coupons.css](public/styles/coupons.css))로 통합 로드하며 `!important` 없이 화이트·포레스트 그린·웜 오렌지(쿠폰) 팔레트와 고딕 타이포그래피, 통합 SVG 하단 탭바를 적용합니다.
+발견 첫 화면은 정갈한 오프화이트 마스트헤드([discovery-cover.js](public/features/discovery-cover.js)), 직선형 카테고리 탭·필터와 4열 에디토리얼 가게 갤러리([discoveries.js](public/features/discoveries.js))로 구성됩니다. 스타일은 [index.html](public/index.html)에서 **4개 계층 파일**([tokens.css](public/styles/tokens.css), [layout.css](public/styles/layout.css), [pages.css](public/styles/pages.css), [coupons.css](public/styles/coupons.css))로 통합 로드하며 `!important` 없이 오프화이트·딥 차콜·테라코타(쿠폰)·슬레이트(접근성) 팔레트와 고딕 타이포그래피, 통합 SVG 하단 탭바를 적용합니다.
 
-- [discovery-cover.js](public/features/discovery-cover.js)에서 상단 검색 히어로를, [discoveries.js](public/features/discoveries.js)에서 필터·정렬과 가게 추천 카드 목록을 수정합니다.
-- [editorial-motion.js](public/features/editorial-motion.js)와 [pages.css](public/styles/pages.css)는 스크롤 리빌과 카드 인터랙션을 담당합니다.
+- [discovery-cover.js](public/features/discovery-cover.js)에서 상단 검색 마스트헤드를, [discoveries.js](public/features/discoveries.js)에서 필터·정렬과 가게 추천 카드 갤러리를 수정합니다.
+- [editorial-motion.js](public/features/editorial-motion.js)와 [pages.css](public/styles/pages.css)는 스크롤 리빌과 사진 인터랙션을 담당합니다.
 - [map-explorer.js](public/features/map-explorer.js)는 지도 목록과 상세창에 가게 사진을 표시합니다. 기본 가게 사진의 출처와 촬영 시기는 [shops.json](worker/shops.json)에 있습니다.
 - [visit-tools.js](public/features/visit-tools.js)에서 가는 길의 전체 등록 가게 카드를 수정합니다. 실제 쿠폰 발급과 사용 확인은 [서버 쿠폰 기능](worker/features/coupons.js)에서 처리합니다.
 
