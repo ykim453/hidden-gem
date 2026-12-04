@@ -3,12 +3,11 @@ import { api } from '../shared/api.js';
 import { dayKST } from '../shared/dates.js';
 import { AccessReports } from './accessibility.js';
 import { CouponWallet } from './coupons.js';
-import { CouponLoopWallet } from './coupon-loop.js';
 import { ShopArt } from './shops.js';
 
 const activityViews = [
-  ['saved','저장한 가게'],['visited','가본 가게'],['posts','내 추천글'],
-  ['reports','내 제보'],['report','사진 제보'],['coupons','내 쿠폰']
+  ['saved','저장한 가게'],['coupons','내 쿠폰'],['visited','가본 가게'],['posts','내 추천글'],
+  ['reports','내 제보'],['report','사진 제보']
 ];
 
 function ActivityOverview(props) {
@@ -92,6 +91,7 @@ function ActivityOverview(props) {
     h('section',{className:'activity-content'},
       h('h2',{ref:heading,tabIndex:-1},activityViews.find(([key])=>key===view)[1]),
       view==='saved'&&showShopList(savedShops,'가보고 싶은 가게를 저장하면 여기에 모여요.'),
+      view==='coupons'&&h(CouponWallet,{key:userId||'guest',session,onSignIn,busy,shops,initialShopId,onVisit:showReport}),
       view==='visited'&&showShopList(visitedShops,'추천글에서 ‘저도 가봤어요’를 누른 가게가 여기에 모여요.'),
       view==='posts'&&(ownPosts.length
         ? h('div',{className:'activity-record-list'},ownPosts.map(post=>{
@@ -128,11 +128,7 @@ function ActivityOverview(props) {
           h('optgroup',{label:'등록된 가게'},shops.filter(shop=>!savedIds.has(shop.id)).map(shopOption)))),
         selected?h(AccessReports,{...props,key:selected.id+'-'+writing,shop:selected,embedded:true,startWriting:writing})
           : h('div',{className:'activity-empty'},h('p',null,'가게를 고르면 사진 제보 양식이 열립니다.'),
-            h(Button,{variant:'text',onClick:browseMap},'지도에서 가게 찾아보기'))),
-      view==='coupons'&&h(React.Fragment,null,h(CouponLoopWallet,props),h('h3',null,'실제 매장 제휴 쿠폰'),h(CouponWallet,{
-        key:userId,session,onSignIn,busy,onBrowse:browseMap,onVisit:showReport,hideHeading:true,
-        shopIds:new Set(shops.map(shop=>shop.id))
-      }))));
+            h(Button,{variant:'text',onClick:browseMap},'지도에서 가게 찾아보기')))));
 }
 
 export {ActivityOverview};

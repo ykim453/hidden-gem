@@ -1,0 +1,77 @@
+import { h, useState } from '../shared/ui.js';
+import { couponTime, makeCouponImage, practiceUrl, practiceCode } from '../shared/coupon-qr.js';
+
+function CouponDetails({ticket}) {
+  const fields = [
+    ['발행 가게',ticket.issuer || '기록 없음'],['사용처',ticket.store || '기록 없음'],
+    ['발급 일시',couponTime(ticket.issued_at)],['사용 기한',couponTime(ticket.expires_at) || '기한 없음']
+  ];
+  if (ticket.issuer_purchase!=null) fields.push(['발행점 구매액',won(ticket.issuer_purchase)]);
+  if (ticket.purchase_ref) fields.push(['영수증 번호',ticket.purchase_ref]);
+  if (ticket.face_amount!=null) fields.push(['쿠폰 할인액',won(ticket.face_amount)]);
+  if (ticket.purchase_amount!=null) fields.push(['구매 금액',won(ticket.purchase_amount)],['적용 할인',won(ticket.discount_amount)],['결제 금액',won(ticket.payable_amount)]);
+  return h('dl',{className:'coupon-facts'},fields.map(([label,value])=>
+    h('div',{key:label},h('dt',null,label),h('dd',null,value))));
+}
+
+function CouponImage({ticket}) {
+  const [shareNote,setShareNote]=useState('');
+  const [manualCopy,setManualCopy]=useState(false);
+  const demo=practiceCode.test(ticket.code);
+  const link=demo ? practiceUrl(ticket.code) : '';
+  const image = React.useMemo(()=>makeCouponImage(ticket),
+    [ticket.code,ticket.issuer,ticket.store,ticket.benefit,ticket.issued_at,ticket.expires_at]);
+  async function share() {
+    const data={title:'숨은 보석 · 받은 쿠폰',text:ticket.store+' '+ticket.benefit,url:link};
+    if (navigator.share) {
+      try { await navigator.share(data); return; }
+      catch (err) { if (err.name==='AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(link); setShareNote('쿠폰 링크를 복사했어요. 카카오톡 대화에 붙여 넣으세요.'); }
+    catch { setManualCopy(true); setShareNote('아래 링크를 복사해 카카오톡으로 보내세요.'); }
+  }
+  return h('div',{className:'coupon-qr-image'},
+    h('img',{src:image,alt:ticket.store+'에서 사용할 옆가게 쿠폰 QR',width:256,height:256}),
+    h('span',null,'쿠폰 코드'), h('strong',null,ticket.code),
+    h('div',{className:'coupon-share-actions'},
+      h('a',{href:image,download:ticket.store+'_옆가게쿠폰_'+ticket.code+'.png'},'QR 이미지 저장'),
+      demo && h('button',{type:'button',onClick:share},navigator.share?'쿠폰 공유하기':'쿠폰 링크 복사')),
+    demo && h('small',null,'저장한 QR 사진도 카카오톡으로 보낼 수 있어요.'),
+    shareNote && h('small',{role:'status'},shareNote),
+    manualCopy && h('input',{value:link,readOnly:true,'aria-label':'공유할 쿠폰 링크',onFocus:e=>e.target.select()}));
+}
+
+const amountLimit=100000000;
+const won=value=>Number(value).toLocaleString('ko-KR')+'원';
+
+function MoneyField({label,name,value,onChange,required,maximum=amountLimit,placeholder}) {
+  return h('label',null,h('span',null,label+' (원)'),h('input',{
+    type:'number',name,min:1,max:maximum,step:1,inputMode:'numeric',value,onChange:e=>onChange(e.target.value),required,placeholder
+  }));
+}
+
+function paymentValues(form,limit=amountLimit,required=false) {
+  const data=new FormData(form);
+  const purchase=data.get('purchaseAmount'), discount=data.get('discountAmount');
+  if (!required && !purchase && !discount) return {};
+  const p=Number(purchase), d=Number(discount);
+  if (![p,d].every(n=>Number.isSafeInteger(n) && n>=1 && n<=amountLimit))
+    throw new Error('구매 금액과 할인 금액을 모두 1원 이상 1억 원 이하로 입력해 주세요.');
+  if (d>p) throw new Error('할인 금액은 구매 금액 이하여야 해요.');
+  if (d>limit) throw new Error('할인 금액은 쿠폰 금액을 넘을 수 없어요.');
+  return {purchaseAmount:p,discountAmount:d};
+}
+
+function PaymentFields({limit=amountLimit,required=false}) {
+  const [sale,setSale]=useState(''), [discount,setDiscount]=useState('');
+  const amount=Number(sale), saving=Number(discount);
+  return h('fieldset',{className:'coupon-money'},
+    h('legend',null,required?'결제 금액 입력':'금액 기록 (선택)'),
+    h(MoneyField,{label:'구매 금액',name:'purchaseAmount',value:sale,onChange:setSale,required:required||!!discount,placeholder:'예: 10000'}),
+    h(MoneyField,{label:'현장 할인 금액',name:'discountAmount',value:discount,onChange:setDiscount,required:required||!!sale,
+      maximum:Math.min(limit,amount>0?amount:amountLimit),placeholder:'예: 1000'}),
+    Number.isSafeInteger(amount) && Number.isSafeInteger(saving) && amount<=amountLimit && saving>=1 && saving<=amount && saving<=limit
+      && h('p',{className:'coupon-payable','aria-live':'polite'},'결제 예정 금액 ',h('strong',null,won(amount-saving))));
+}
+
+export { CouponDetails, CouponImage, MoneyField, PaymentFields, paymentValues, won };

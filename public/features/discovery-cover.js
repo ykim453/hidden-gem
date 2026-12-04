@@ -1,27 +1,26 @@
 import {h} from '../shared/ui.js';
-import {NightScene} from './night-scene.js';
 
-function DiscoveryCover({shops,selectShop,onBrowse,onMap,active=true,paused=false,forceMotion=false,onToggleMotion}) {
-  const featured=shops.filter(shop=>shop.visitGuide);
-  return h('header',{className:'night-cover gem-cover field-cover','data-gem-motion':paused?'paused':'running'},
-    h(NightScene,{paused,active,forceMotion}),
-    h('div',{className:'gem-cover-art','aria-hidden':true},
-      h('img',{src:'/images/alley-gem-cover.png',alt:'',width:1672,height:941,fetchPriority:'high'}),
-      h('span',{className:'gem-cover-glint'}),
-      ...Array.from({length:5},(_,i)=>h('span',{key:i,className:'gem-sparkle sparkle-'+(i+1)}))),
-    h('div',{className:'night-cover-inner'},
-      h('div',{className:'night-edition'},
-        h('p',null,'인천 · 횡성',h('span',null,'동네 가게 안내서')),
-        h('button',{type:'button',className:'night-motion','aria-pressed':!paused,onClick:onToggleMotion},paused?'모션 재생':'모션 일시정지')),
-      h('div',{className:'night-cover-main'},
-        h('div',{className:'night-cover-title'},
-          h('h1',null,h('span',null,'골목의 숨은 보석')),
-          h('p',{className:'hero-subtitle'},'부평의 전집부터 횡성의 작은 책방까지.'),
-          h('div',{className:'gem-cover-actions'},
-            h('button',{type:'button',className:'night-primary',onClick:onBrowse},'가게 둘러보기'),
-            h('button',{type:'button',className:'night-map-link',onClick:onMap},'지도에서 찾기')))),
-      featured.length>0&&h('div',{className:'cover-directory',role:'group','aria-label':'가게 바로가기'},
-        featured.map(s=>h('button',{type:'button',key:s.id,onClick:()=>selectShop(s)},
-          h('small',null,s.district+' · '+s.visitGuide.purpose),h('strong',null,s.name))))));
+function DiscoveryCover({searchText,onSearchTextChange,onSearch,onBrowse,onDirectory,onMap}) {
+  return h('header',{className:'discovery-hero'},
+    h('div',{className:'discovery-hero-inner'},
+      h('div',{className:'discovery-hero-copy'},
+        h('span',{className:'discovery-hero-pill'},'우리 동네 숨은 가게 안내서'),
+        h('h1',null,'골목의 숨은 보석'),
+        h('p',{className:'hero-subtitle'},'이웃의 추천으로 찾고, 입구 접근성을 미리 확인하고, 옆가게 쿠폰으로 이어집니다.')),
+      h('form',{className:'cover-search',role:'search','aria-label':'가게 검색',onSubmit:event=>{
+        event.preventDefault();
+        onSearch(searchText.trim());
+      }},
+        h('input',{type:'search','aria-label':'가게 이름, 동네 또는 메뉴',placeholder:'가게 이름, 동네, 메뉴, 추천 내용 검색',enterKeyHint:'search',
+          value:searchText,onChange:event=>onSearchTextChange(event.target.value)}),
+        h('button',{type:'submit','aria-label':'검색'},
+          h('svg',{viewBox:'0 0 24 24',width:20,height:20,fill:'none',stroke:'currentColor',strokeWidth:2.2,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
+            h('circle',{cx:11,cy:11,r:7}),
+            h('path',{d:'M20 20l-3.5-3.5'})),
+          h('span',null,'검색'))),
+      h('div',{className:'discovery-hero-links'},
+        h('button',{type:'button',className:'hero-quick-link',onClick:onBrowse},'추천 피드 바로 보기'),
+        onDirectory && h('button',{type:'button',className:'hero-quick-link',onClick:onDirectory},'동네·업종별 전체 가게'),
+        h('button',{type:'button',className:'hero-quick-link accent',onClick:onMap},'지도에서 찾기'))));
 }
 export {DiscoveryCover};

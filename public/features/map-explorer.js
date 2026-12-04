@@ -2,18 +2,72 @@ import { h, useState } from '../shared/ui.js';
 import { shopLocation } from '../shared/shop-location.js';
 import { ShopArt } from './shops.js';
 import { AccessReports } from './accessibility.js';
-import { PartnerCoupons } from './coupons.js';
+import { ShopCouponPanel } from './coupons.js';
 import { ShopBusinessInfo, ShopMenu, ShopReviews, ShopInformationEditor } from './shop-information.js';
+
+function useShopPhotos(shop, posts) {
+  const [failed, setFailed] = useState(() => new Set());
+  const sources = [...new Set(posts.map(post => post.photo).filter(Boolean))];
+  const photos = sources.map((src, index) => ({
+    src, alt: shop.name + ' 주민 추천 사진 ' + (index + 1), caption: '주민 추천 사진'
+  }));
+  const guide = shop.visitGuide;
+  if (guide?.photo) {
+    const { localUrl, url, title, alt } = guide.photo;
+    const src = localUrl && !failed.has(localUrl) ? localUrl : url;
+    if (src && !sources.includes(src)) photos.push({
+      src, alt, caption: title + ' · ' + guide.filmed + ' 촬영', credit: '© NAVER 거리뷰', link: guide.streetUrl
+    });
+  }
+  return {
+    photos: photos.filter(photo => !failed.has(photo.src)),
+    onError: event => {
+      const src = event.currentTarget.getAttribute('src');
+      setFailed(previous => new Set([...previous, src]));
+    }
+  };
+}
+
+function MapResultPhoto({ shop, posts }) {
+  const { photos, onError } = useShopPhotos(shop, posts);
+  const photo = photos[0];
+  return h('div', { className:'map-result-image', 'aria-hidden':true },
+    photo ? h(React.Fragment, null,
+      h('img', {src:photo.src, alt:'', loading:'lazy', onError}),
+      photo.credit && h('small', {className:'map-thumb-credit'}, '© NAVER'))
+      : h(ShopArt, {shop}));
+}
+
+function MapPhotoFigure({ photo, onError, onEnlarge, lazy = false, showCaption = true }) {
+  const image = h('img', {src:photo.src, alt:photo.alt, loading:lazy?'lazy':'eager', onError});
+  return h('figure', {className:'map-photo-figure'},
+    onEnlarge ? h('button', {type:'button', className:'map-photo-open', 'aria-label':photo.alt+' 크게 보기',
+      'aria-haspopup':'dialog', onClick:()=>onEnlarge(photo)}, image) : image,
+    showCaption && h('figcaption', null, h('span', null, photo.caption),
+      photo.link && h('a', {href:photo.link, target:'_blank', rel:'noopener noreferrer'}, photo.credit)));
+}
+
+function MapPhotoDialog({ photo, close }) {
+  const dialog = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const node = dialog.current;
+    node.showModal();
+    return () => node.close();
+  }, []);
+  return h('dialog', {ref:dialog, className:'map-photo-dialog', 'aria-label':'가게 사진 크게 보기',
+    onCancel:event=>{event.preventDefault();close();},
+    onClick:event=>{if(event.target===event.currentTarget)close();}},
+    h('button', {type:'button', className:'entrance-close', autoFocus:true, onClick:close}, '닫기'),
+    h(MapPhotoFigure, {photo}));
+}
 
 function MapShopPanel({ shop, posts, location, close, onSelect, ...props }) {
   const panel = React.useRef(null);
   const heading = React.useRef(null);
   const [view, setView] = useState('intro');
-  const photos = [...new Set(posts.map(post => post.photo).filter(Boolean))];
+  const [enlargedPhoto, setEnlargedPhoto] = useState(null);
+  const { photos, onError } = useShopPhotos(shop, posts);
   const summary = posts.find(post=>!post.catalog_post)?.headline || shop.visitGuide?.highlight || shop.description;
-  const couponCount = props.gems.partners.filter(pair => pair.sender === shop.id || pair.receiver === shop.id).length;
-  const demoCount = props.gems.demoCouponOffers?.filter(offer=>offer.sourceId===shop.id).length || 0;
-  const report = props.gems.access?.find(item => item.shop_id === shop.id);
   React.useLayoutEffect(() => {
     heading.current?.focus({ preventScroll: true });
     if (window.matchMedia('(max-width: 900px)').matches) {
@@ -29,10 +83,8 @@ function MapShopPanel({ shop, posts, location, close, onSelect, ...props }) {
     h('p', { className:'place-meta' }, shop.category+' · 이웃의 추천 '+posts.filter(post=>!post.catalog_post).length+'개'),
     h('p', {className:'place-hours-summary'},shop.business?.sample?'시연용 영업시간 · ':'영업시간 · ',shop.business?.hours?.split('\n')[0] || '미등록'),
     summary && h('p', { className:'map-shop-summary' }, summary),
-    photos.length>0&&h('div', { className:'place-photos', 'aria-label':'가게 추천 사진' },
-      photos.map((photo,index) => h('img', {
-        key:photo, src:photo, alt:shop.name+' 추천 사진 '+(index+1), loading:index?'lazy':'eager'
-      }))),
+    photos.length>0 && view==='intro' && h('div', {className:'map-photo-cover'},
+      h(MapPhotoFigure, {photo:photos[0], onError, onEnlarge:setEnlargedPhoto, showCaption:false})),
     h('div', { className:'place-actions' },
       location.query && h('a', { href:location.google, target:'_blank', rel:'noopener noreferrer' }, '위치 보기'),
       location.hasAddress && h('a', {
@@ -41,7 +93,7 @@ function MapShopPanel({ shop, posts, location, close, onSelect, ...props }) {
       }, '도보 길찾기'),
       h('button', {type:'button', onClick:()=>props.selectShop(shop)}, '전체 상세')),
     h('div', {className:'place-tabs', role:'group', 'aria-label':'가게 정보 선택'},
-      [['intro','홈'],['menu',shop.business?.menu?.length?'메뉴':'이용 안내'],['reviews','리뷰'],['photos','사진'],['coupon','쿠폰'],['access','가는 길·입구']].map(([key,label])=>h('button', {
+      [['intro','홈'],['menu',shop.business?.menu?.length?'메뉴':'이용 안내'],['reviews','리뷰'],['photos','사진'],['coupon','쿠폰'],['access','가는 길']].map(([key,label])=>h('button', {
         key, type:'button', 'aria-pressed':view===key, onClick:()=>setView(key)
       },label))),
     h('div', {className:'place-content'},
@@ -49,20 +101,16 @@ function MapShopPanel({ shop, posts, location, close, onSelect, ...props }) {
         h(ShopBusinessInfo,{shop}),
         h(ShopInformationEditor,{...props,shop}),
         shop.description && h('section',null,h('h3',null,'가게 소개'),h('p',null,shop.description)),
-        h(ShopMenu,{shop,limit:3}),
-        shop.business?.menu?.length>3&&h('button',{type:'button',className:'place-more',onClick:()=>setView('menu')},'메뉴 전체 보기'),
-        h('div',{className:'place-info-links'},
-          h('button',{type:'button',onClick:()=>setView('coupon')},h('strong',null,'옆가게 쿠폰'),h('span',null,demoCount?'시연용 순환 쿠폰 '+demoCount+'개':couponCount?couponCount+'곳의 제휴 혜택':'등록된 제휴 혜택이 없어요.')),
-          h('button',{type:'button',onClick:()=>setView('access')},h('strong',null,'가는 길과 입구'),h('span',null,report?'주민이 남긴 사진과 확인 날짜 보기':shop.visitGuide?shop.visitGuide.filmed+' 거리뷰와 입구 안내':'입구 제보 보기')))),
+        h(ShopMenu,{shop,limit:3})),
       view==='menu' && h(ShopMenu,{shop}),
       view==='reviews' && h(ShopReviews,{posts}),
       view==='photos' && h('section',{className:'place-photo-gallery'},
-        h('h3',null,'추천 사진 ',photos.length),
-        photos.length ? photos.map((src,index)=>h('a',{key:src,href:src,target:'_blank',rel:'noopener noreferrer'},
-          h('img',{src,alt:shop.name+' 추천 사진 '+(index+1),loading:'lazy'}))) : h('p',null,'주민이 올린 사진은 아직 없어요.'),
-        shop.visitGuide&&h('p',null,h('a',{href:shop.visitGuide.streetUrl,target:'_blank',rel:'noopener noreferrer'},shop.visitGuide.filmed+' 거리뷰로 매장 주변 보기'))),
-      view==='coupon' && h(PartnerCoupons, { ...props, shop, selectShop:onSelect }),
-      view==='access' && h(AccessReports, { ...props, shop })));
+        h('h3',null,'가게 사진 ',photos.length),
+        photos.length ? photos.map((photo,index)=>h(MapPhotoFigure,{key:photo.src,photo,onError,onEnlarge:setEnlargedPhoto,lazy:index>0}))
+          : h('p',null,'아직 등록된 가게 사진이 없어요.')),
+      view==='coupon' && h(ShopCouponPanel, { ...props, shop, selectShop:onSelect }),
+      view==='access' && h(AccessReports, { ...props, shop })),
+    enlargedPhoto && h(MapPhotoDialog, {photo:enlargedPhoto, close:()=>setEnlargedPhoto(null)}));
 }
 
 function MapExplorer(props) {
@@ -76,10 +124,9 @@ function MapExplorer(props) {
   const catalog = new Map(shops.map(shop => [shop.id, shop]));
   const couponIds = new Set();
   for (const pair of gems.partners) {
-    if (catalog.get(pair.sender)?.claimed && catalog.get(pair.receiver)?.claimed) {
-      couponIds.add(pair.sender);
-      couponIds.add(pair.receiver);
-    }
+    const sender=catalog.get(pair.sender), receiver=catalog.get(pair.receiver);
+    if (receiver?.claimed && receiver.benefit) couponIds.add(pair.sender);
+    if (sender?.claimed && sender.benefit) couponIds.add(pair.receiver);
   }
   const postsByShop = new Map();
   for (const post of gems.posts) {
@@ -130,14 +177,12 @@ function MapExplorer(props) {
       h('div', { className: 'map-results-list', role: 'group', 'aria-label': '검색된 가게' },
         visible.map(shop => {
           const posts = postsByShop.get(shop.id) || [];
-          const photo = posts.find(post => post.photo)?.photo;
           const detail = posts.find(post=>!post.catalog_post)?.headline || shop.visitGuide?.highlight || shop.description;
-          const status = [entranceIds.has(shop.id) && '입구 제보', couponIds.has(shop.id) && '옆가게 쿠폰',gems.demoCouponOffers?.some(offer=>offer.sourceId===shop.id)&&'시연용 순환 쿠폰'].filter(Boolean).join(' · ');
+          const status = [entranceIds.has(shop.id) && '입구 제보', couponIds.has(shop.id) && '옆가게 쿠폰'].filter(Boolean).join(' · ');
           const chosen = selected?.id === shop.id;
           return h('button', { type: 'button', key: shop.id, className: 'map-result' + (chosen ? ' is-selected' : ''),
             'aria-expanded': chosen, onClick: event => { lastResult.current = event.currentTarget; setSelectedId(shop.id); } },
-            h('div', { className: 'map-result-image', 'aria-hidden': true },
-              photo ? h('img', { src: photo, alt: '', loading: 'lazy' }) : h(ShopArt, { shop })),
+            h(MapResultPhoto, {shop,posts}),
             h('div', { className: 'map-result-copy' },
               h('strong', null, shop.name), h('span', { className: 'map-result-meta' }, shop.district+' · '+shop.category),
               detail && h('p', { className: 'map-result-reason' }, detail),
@@ -153,8 +198,6 @@ function MapExplorer(props) {
     }),
     h('section', { className: 'map-canvas', 'aria-label': '가게 위치 지도' },
       mapShop ? h(React.Fragment, null,
-        h('div', { className: 'map-location-toolbar' },
-          h('span', null, location.label), h('strong', null, location.query || '위치 미등록')),
         h('div', { className: 'map-frame' },
           location.embed
             ? active && h('iframe', { src: location.embed, title: mapShop.name+' '+location.label+' 지도',

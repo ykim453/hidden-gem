@@ -1,0 +1,245 @@
+/* 옆가게 QR 쿠폰 · 도장 · 매출 기반 발행 · 시연 모드 (안 A: 산뜻한 동네 생활 앱) */
+.my-coupons > .issued-coupons { margin: 0 0 24px; padding: 0; border-top: 0; }
+.issued-ticket { overflow-wrap: anywhere; }
+.issued-coupons .wallet-ticket.issued-ticket {
+  margin: 12px 0;
+  padding: 18px 20px;
+  border: 1px solid var(--coupon-border);
+  border-left: 4px solid var(--coupon);
+  border-radius: var(--t-radius);
+  background: var(--card);
+  box-shadow: var(--t-shadow);
+}
+.issued-coupons .wallet-ticket.issued-ticket.spent {
+  border-color: var(--border);
+  border-left-color: #cbd2d9;
+  opacity: .78;
+}
+.issued-coupons .issued-ticket > p { padding: 0; }
+.issued-ticket header { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; justify-content: space-between; }
+.issued-ticket .coupon-state {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--coupon-soft);
+  color: var(--coupon-ink);
+  font-size: .82rem;
+  font-weight: 700;
+}
+.issued-ticket.spent .coupon-state {
+  background: #f2f4f6;
+  color: var(--muted);
+}
+.issued-ticket .coupon-benefit { margin: 10px 0 8px; font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+.coupon-facts { margin: 12px 0; }
+.coupon-facts > div { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 10px; padding: 7px 0; border-top: 1px solid var(--border); font-size: .92rem; }
+.coupon-facts dt { color: var(--muted); font-weight: 600; }
+.coupon-facts dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.coupon-qr-toggle, .coupon-qr-image a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--green);
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  font-size: .92rem;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.coupon-qr-toggle { background: var(--green); color: #ffffff; }
+.coupon-qr-toggle:hover { background: var(--green-hover); border-color: var(--green-hover); }
+.coupon-qr-image {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 14px 0;
+  padding: 20px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--t-radius);
+  background: #fafbfc;
+  text-align: center;
+}
+.coupon-qr-image img {
+  display: block;
+  width: min(100%, 260px);
+  height: auto;
+  padding: 10px;
+  border-radius: 12px;
+  image-rendering: pixelated;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(25, 31, 40, .06);
+}
+.coupon-qr-image span { color: var(--muted); font-size: .875rem; }
+.coupon-qr-image strong { font: 700 1.02rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; color: var(--ink); }
+.coupon-qr-image a { margin-top: 8px; background: var(--card); color: var(--green); text-decoration: none; }
+.coupon-qr-image a:hover { background: var(--soft-green); }
+.coupon-wallet-hint { margin: 0 0 16px; color: var(--muted); line-height: 1.65; font-size: .94rem; }
+.coupon-scan-actions, .coupon-manual { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.coupon-scanner, .coupon-review { margin: 18px 0; }
+.coupon-camera { display: block; width: min(100%, 480px); margin-top: 12px; height: auto; border-radius: 14px; background: #111820; }
+.coupon-manual label { display: grid; gap: 6px; max-width: 100%; font-weight: 600; font-size: .9rem; color: var(--ink); }
+.coupon-manual input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 14px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--t-line);
+  border-radius: 12px;
+  font: inherit;
+}
+.coupon-feedback, .coupon-review {
+  padding: 16px 18px;
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: var(--t-radius);
+  background: var(--card);
+  box-shadow: var(--t-shadow);
+}
+.coupon-review .button { margin: 8px 8px 0 0; }
+
+/* 매장 QR 쿠폰 시연 모드 */
+.practice-page { min-height: 100vh; background: var(--paper); color: var(--ink); }
+.practice-brand {
+  background: rgba(255, 255, 255, .94);
+  border-bottom: 1px solid var(--border);
+  padding: 14px max(18px, calc((100% - 880px) / 2));
+}
+.practice-brand a { color: var(--green); font-weight: 800; font-size: 1.25rem; letter-spacing: -.03em; text-decoration: none; white-space: nowrap; }
+.practice-shell { max-width: 880px; margin: 0 auto; padding: clamp(24px, 5vw, 48px) 18px 48px; box-sizing: content-box; }
+.practice-shell h1 { margin: 0; font-size: clamp(1.75rem, 4.5vw, 2.5rem); font-weight: 800; line-height: 1.25; letter-spacing: -.035em; color: var(--ink); }
+.practice-shell h2, .practice-shell h3 { margin: 0; line-height: 1.35; font-weight: 700; }
+.practice-note { margin: 10px 0 24px; color: var(--muted); line-height: 1.65; }
+.coupon-wallet-group { margin: 0 0 28px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+.coupon-wallet-group:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.coupon-wallet-group > h3 { margin: 0 0 12px; font-size: 1.15rem; font-weight: 700; color: var(--ink); }
+.practice-bridge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--coupon-border);
+  border-radius: var(--t-radius);
+  background: var(--coupon-soft);
+}
+.practice-bridge p { margin: 0; flex: 1 1 240px; font-size: .92rem; color: var(--ink); line-height: 1.6; }
+.practice-bridge a { text-decoration: none; white-space: nowrap; }
+.practice-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--t-radius);
+  background: var(--card);
+  box-shadow: var(--t-shadow);
+  padding: clamp(18px, 4vw, 32px);
+}
+.practice-panel p, .practice-panel .coupon-scanner { margin: 0; }
+.practice-menu, .coupon-share-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.practice-panel nav.practice-menu { margin-bottom: 22px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+.practice-menu a, .practice-secondary-link, .coupon-share-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 8px 16px;
+  background: var(--card);
+  border: 1px solid var(--t-line);
+  border-radius: 999px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  font-size: .92rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.practice-menu a[aria-current] { background: var(--green); color: #ffffff; border-color: var(--green); }
+.practice-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 0; margin: 5px 0; border: 0; min-width: 0; }
+.practice-ticket-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.practice-ticket-heading p { font-size: .95rem; color: var(--muted); }
+.practice-status {
+  display: inline-flex;
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: var(--coupon-ink);
+  background: var(--coupon-soft);
+  border: 1px solid var(--coupon-border);
+  font-size: .85rem;
+  font-weight: 700;
+}
+.practice-secondary-link { justify-self: start; }
+.coupon-share-actions { justify-content: center; margin-top: 8px; }
+.coupon-share-actions a { margin: 0; }
+.coupon-qr-image small { color: var(--muted); line-height: 1.5; }
+.coupon-qr-image input { width: 100%; }
+.coupon-practice-form, .coupon-practice-result { display: grid; align-items: start; gap: 12px; }
+.coupon-practice-form > .button, .coupon-practice-result > .button { justify-self: start; }
+.coupon-practice-form label, .coupon-money label { display: grid; gap: 6px; min-width: 0; font-weight: 600; font-size: .9rem; }
+.coupon-practice-form input, .coupon-practice-form select, .coupon-money input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 12px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--t-line);
+  border-radius: 12px;
+  font: inherit;
+}
+.coupon-practice-result .coupon-qr-image { margin: 0; }
+.coupon-practice-issued { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); align-items: start; gap: 16px; }
+.coupon-practice-issued .coupon-facts { margin: 0; }
+.practice-panel .coupon-feedback { margin: 8px 0; }
+@media (max-width: 580px) {
+  .practice-inputs, .coupon-practice-issued { grid-template-columns: 1fr; }
+  .practice-shell { padding-left: 14px; padding-right: 14px; }
+  .practice-brand { padding-left: 14px; }
+}
+.coupon-money {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  gap: 12px;
+  min-width: 0;
+  margin: 12px 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.coupon-money legend { padding: 0 6px; color: var(--muted); font-weight: 600; font-size: .88rem; }
+.coupon-money .coupon-payable { grid-column: 1 / -1; margin: 0; font-weight: 700; color: var(--green); }
+
+/* 매출 기반 옆가게 QR 쿠폰 발행 패널 */
+.partner-coupon-issuer {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid var(--coupon-border);
+  border-radius: var(--t-radius);
+  background: linear-gradient(180deg, #fff9f5 0%, #ffffff 100%);
+  box-shadow: var(--t-shadow);
+}
+.partner-coupon-issuer > h3 { margin: 0 0 8px; font-size: 1.15rem; font-weight: 800; color: var(--ink); letter-spacing: -.02em; }
+.partner-coupon-issuer .gem-form { margin-top: 14px; background: #ffffff; }
+.partner-coupon-issuer label > span { display: block; margin-bottom: 4px; font-size: .88rem; font-weight: 600; color: var(--muted); }
+.partner-coupon-issuer input[type='number'] {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 12px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--t-line);
+  border-radius: 12px;
+  font: inherit;
+}
+.issued-latest { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--coupon-border); }
+.issued-latest > h4 { margin: 0 0 10px; font-size: .98rem; font-weight: 700; color: var(--coupon-ink); }
+.issued-history-list { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+.issued-history-list > summary { cursor: pointer; font-weight: 700; color: var(--ink); padding: 6px 0; }
+.coupon-claim-box { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.coupon-claim-form { margin-top: 8px; }

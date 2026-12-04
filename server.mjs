@@ -27,14 +27,17 @@ const DB={prepare,batch(statements){
   catch(err){sqlite.exec('ROLLBACK');throw err;}
 }};
 const port=Number(process.env.PORT||3000);
+const host=process.env.HOST||'127.0.0.1';
+const sendJson=(res,status,body)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(body));};
 http.createServer(async(req,res)=>{
   try{
     const parts=[];let bytes=0;
-    for await(const chunk of req){bytes+=chunk.length;if(bytes>200000){res.writeHead(413).end();return;}parts.push(chunk);}
-    const request=new Request('http://localhost:'+port+req.url,{method:req.method,headers:req.headers,body:parts.length?Buffer.concat(parts):undefined});
-    const response=await worker.fetch(request,{DB,GEM_ADMIN_APPROVAL_HASH:process.env.GEM_ADMIN_APPROVAL_HASH});
+    for await(const chunk of req){bytes+=chunk.length;if(bytes>200000){sendJson(res,413,{error:'요청 크기가 너무 커요. 사진 용량을 줄여 다시 시도해 주세요.'});return;}parts.push(chunk);}
+    const reqHost=req.headers.host||'localhost:'+port;
+    const request=new Request('http://'+reqHost+req.url,{method:req.method,headers:req.headers,body:parts.length?Buffer.concat(parts):undefined});
+    const response=await worker.fetch(request,{DB});
     for(const [key,value] of response.headers)if(key!=='set-cookie')res.setHeader(key,value);
     const cookies=response.headers.getSetCookie();if(cookies.length)res.setHeader('Set-Cookie',cookies);
     res.writeHead(response.status);res.end(Buffer.from(await response.arrayBuffer()));
-  }catch{res.writeHead(500).end('Request failed');}
-}).listen(port,'127.0.0.1',()=>console.log('http://localhost:'+port));
+  }catch(err){console.error('local-server',err);if(!res.headersSent)sendJson(res,500,{error:'서버 처리 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.'});}
+}).listen(port,host,()=>console.log('http://'+(host==='0.0.0.0'?'localhost':host)+':'+port+(host==='0.0.0.0'?' (LAN listening on 0.0.0.0)':'')));

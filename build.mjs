@@ -13,11 +13,13 @@ function publicAssets(dir) {
 
 const assets = Object.fromEntries(publicAssets('public'));
 const shops = JSON.parse(fs.readFileSync('worker/shops.json', 'utf8'));
-const features = ['accounts', 'shops', 'discoveries', 'shop-claims', 'accessibility', 'partnerships', 'coupon-loop', 'coupons'];
+const approvalHash = JSON.parse(fs.readFileSync('worker/approval-hash.json', 'utf8'));
+const features = ['accounts', 'shops', 'discoveries', 'shop-claims', 'accessibility', 'partnerships', 'coupons', 'practice-coupons', 'stamps'];
 const workerFiles = ['worker/shared/http.js', ...features.map(name => 'worker/features/' + name + '.js'), 'worker/router.js'];
 const worker = [
   'const assets = ' + JSON.stringify(assets) + ';',
   'const shops = ' + JSON.stringify(shops) + ';',
+  'const approvalHash = ' + JSON.stringify(approvalHash) + ';',
   ...workerFiles.map(file => fs.readFileSync(file, 'utf8'))
 ].join('\n\n');
 fs.mkdirSync('dist/server', { recursive: true });

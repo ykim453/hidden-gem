@@ -7,7 +7,7 @@
     "visitGuide":{
       "purpose":"식사","highlight":"점심 백반부터 저녁 모둠전까지","service":"입식 테이블 약 6개 · 예약·포장 가능","parking":"매장 주차 불가",
       "filmed":"2026년 6월","streetUrl":"https://viewer.map.naver.com/panorama?id=tGsVfIcBMtW0D4tnAmkFXg&holder=place&heading=52.31&tilt=2.63&fov=90",
-      "photo":{"url":"https://panorama.map.naver.com/api/v2/thumbnail/tGsVfIcBMtW0D4tnAmkFXg?heading=53&tilt=-12&fov=64&width=800&height=400","title":"골목에서 본 입구","alt":"전야제 흰 간판 아래 유리문. 왼쪽 입간판 뒤로 밝은 입구 바닥과 어두운 골목 바닥이 만난다.","caption":"입간판 오른쪽, 밝은색 바닥의 앞쪽 가장자리에 높이 차가 보입니다.","marker":{"x":51,"y":75.5,"label":"가게 앞 단차"}},
+      "photo":{"url":"https://panorama.map.naver.com/api/v2/thumbnail/tGsVfIcBMtW0D4tnAmkFXg?heading=53&tilt=-12&fov=64&width=800&height=400","localUrl":"/images/storefront-2026951475.jpg","title":"골목에서 본 입구","alt":"전야제 흰 간판 아래 유리문. 왼쪽 입간판 뒤로 밝은 입구 바닥과 어두운 골목 바닥이 만난다.","caption":"입간판 오른쪽, 밝은색 바닥의 앞쪽 가장자리에 높이 차가 보입니다.","marker":{"x":51,"y":75.5,"label":"가게 앞 단차"}},
       "entrance":"골목 모퉁이의 흰색 전야제 간판 아래가 입구입니다. 촬영 당시 입구 앞에 입간판이 있고 도로와 매장 앞 바닥 사이에 높이 차가 보입니다.",
       "scope":"문턱 높이와 경사로 유무는 사진에서 식별하기 어렵습니다.","ask":"입간판을 지나 휠체어가 통과할 폭이 있나요? 입구 턱을 넘는 경사로가 있나요?"
     },
@@ -26,7 +26,7 @@
     "visitGuide":{
       "purpose":"수선","highlight":"CGV 건물 안, 당일 수선 문의","service":"간단한 작업 당일 수선 가능 · 카드형 지역화폐","parking":"주차 가능 · 요금은 매장 문의",
       "filmed":"2026년 6월","streetUrl":"https://viewer.map.naver.com/panorama?id=mFtS9qWHiOjqz9sAWpflJw&holder=place&heading=94.36&tilt=10.00&fov=120",
-      "photo":{"url":"https://panorama.map.naver.com/api/v2/thumbnail/mFtS9qWHiOjqz9sAWpflJw?heading=94.36&tilt=10&fov=85&width=800&height=400","title":"대로에서 본 건물 외관","alt":"진수선실이 입점한 CGV 건물을 대로 건너편에서 본 모습. 1층 앞에 나무와 차들이 보인다.","caption":"수선실은 이 건물 1층 97호에 있습니다. 이 사진에서는 실내 통로와 매장 문턱이 보이지 않습니다."},
+      "photo":{"url":"https://panorama.map.naver.com/api/v2/thumbnail/mFtS9qWHiOjqz9sAWpflJw?heading=94.36&tilt=10&fov=85&width=800&height=400","localUrl":"/images/storefront-1418825189.jpg","title":"대로에서 본 건물 외관","alt":"진수선실이 입점한 CGV 건물을 대로 건너편에서 본 모습. 1층 앞에 나무와 차들이 보인다.","caption":"수선실은 이 건물 1층 97호에 있습니다. 이 사진에서는 실내 통로와 매장 문턱이 보이지 않습니다."},
       "entrance":"거리뷰에는 대로 건너편에서 본 CGV와 홈플러스 건물이 나옵니다. 수선실 안내는 CGV 건물 오른쪽 입구로 들어가 지상 1층 97호를 찾으라고 합니다.",
       "scope":"거리뷰 촬영 범위는 건물 바깥까지입니다. 97호까지 이어지는 실내 통로의 턱과 경사로는 보이지 않습니다.","ask":"CGV 건물 오른쪽 출입구에서 97호까지 계단을 거치나요? 턱 없는 출입구는 어느 쪽인가요?"
     },
@@ -44,7 +44,7 @@
     "visitGuide":{
       "purpose":"책","highlight":"삼일로 60에서 만나는 작은 책방","service":"네이버 방문 기록에서 책 구매 경험 확인","parking":"",
       "filmed":"2024년 9월","streetUrl":"https://viewer.map.naver.com/panorama?id=ePCAs1X66Td_pz9n4zC-dw&holder=place&heading=78.91&tilt=10.00&fov=120",
-      "photo":{"url":"https://panorama.map.naver.com/api/v2/thumbnail/ePCAs1X66Td_pz9n4zC-dw?heading=78.91&tilt=10&fov=85&width=800&height=400","title":"삼일로에서 본 점포 앞","alt":"한뼘서점 등록 주소 앞 거리. 길가의 흰색 차량들이 1층 점포 앞 바닥을 가린다.","caption":"길가 차량이 바닥을 가리고 있습니다. 이 사진으로는 서점 출입문과 턱의 위치를 특정하기 어렵습니다."},
+      "photo":{"url":"https://panorama.map.naver.com/api/v2/thumbnail/ePCAs1X66Td_pz9n4zC-dw?heading=78.91&tilt=10&fov=85&width=800&height=400","localUrl":"/images/storefront-1732008617.jpg","title":"삼일로에서 본 점포 앞","alt":"한뼘서점 등록 주소 앞 거리. 길가의 흰색 차량들이 1층 점포 앞 바닥을 가린다.","caption":"길가 차량이 바닥을 가리고 있습니다. 이 사진으로는 서점 출입문과 턱의 위치를 특정하기 어렵습니다."},
       "entrance":"등록 위치는 삼일로 60 건물 1층 왼쪽입니다. 거리뷰에서는 길가에 선 차량이 점포 앞 바닥 일부를 가리고 있습니다.",
       "scope":"2024년 촬영분으로는 서점 출입문과 현재의 진입 동선을 특정하기 어렵습니다.","ask":"방문할 날짜에 책방을 이용할 수 있나요? 1층 왼쪽 입구까지 턱 없이 이동할 수 있나요?"
     },
@@ -58,7 +58,7 @@
     "visitGuide":{
       "purpose":"커피","highlight":"분홍빛 골목 카페의 케냐 AA 한 잔","service":"단체 이용 · 남녀 화장실 구분","parking":"매장 앞 무료 주차",
       "filmed":"2026년 3월","streetUrl":"https://viewer.map.naver.com/panorama?id=0TEo-VNfZwD6f2x_OXC5jw&holder=place&heading=153.81&tilt=10.00&fov=120",
-      "photo":{"url":"https://panorama.map.naver.com/api/v2/thumbnail/0TEo-VNfZwD6f2x_OXC5jw?heading=162&tilt=-9&fov=63&width=800&height=400","title":"골목에서 본 유리문 입구","alt":"커피퐁당의 분홍색 외벽과 유리문. 문 앞에 계단 모서리가 보이고 흰 차량이 왼쪽을 가린다.","caption":"유리문 앞, 흰 차 오른쪽으로 계단의 가장자리가 드러납니다.","marker":{"x":73.5,"y":75.6,"label":"유리문 앞 계단"}},
+      "photo":{"url":"https://panorama.map.naver.com/api/v2/thumbnail/0TEo-VNfZwD6f2x_OXC5jw?heading=162&tilt=-9&fov=63&width=800&height=400","localUrl":"/images/storefront-2091688571.jpg","title":"골목에서 본 유리문 입구","alt":"커피퐁당의 분홍색 외벽과 유리문. 문 앞에 계단 모서리가 보이고 흰 차량이 왼쪽을 가린다.","caption":"유리문 앞, 흰 차 오른쪽으로 계단의 가장자리가 드러납니다.","marker":{"x":73.5,"y":75.6,"label":"유리문 앞 계단"}},
       "entrance":"분홍색 외벽과 커피퐁당 간판 아래에 유리문이 있습니다. 촬영 당시 유리문 앞 바닥에 단차가 보이고, 주차 차량이 출입구 한쪽을 가리고 있습니다.",
       "scope":"단차의 높이와 옆쪽 우회로·이동식 경사로 유무는 사진만으로 확인하기 어렵습니다.","ask":"유리문 앞 턱을 피하는 경로 또는 이동식 경사로가 있나요? 차가 서 있어도 입구로 들어갈 수 있나요?"
     },

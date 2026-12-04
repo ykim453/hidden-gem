@@ -29,7 +29,7 @@ async function handleDiscoveries({ db, room, path, write, body, author, user, sh
         want:reaction('want')?.n||0,visited:reaction('visited')?.n||0,
         saved:!!reaction('want')?.mine,been:!!reaction('visited')?.mine};
     });
-    return json({cards,demoCouponOffers:getDemoCouponOffers(catalog),posts:allPosts.map(p=>{
+    return json({cards,posts:allPosts.map(p=>{
       const reaction=k=>reactions.find(r=>r.post_id===p.id && r.kind===k);
       return {...p,want:reaction('want')?.n||0,visited:reaction('visited')?.n||0,saved:!!reaction('want')?.mine,been:!!reaction('visited')?.mine};
     }),partners,access:reports.map(r=>({...r,details:JSON.parse(r.details)})),stats});

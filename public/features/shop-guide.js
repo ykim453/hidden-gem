@@ -1,5 +1,5 @@
 import { h } from '../shared/ui.js';
-import { shopLocation } from '../shared/shop-location.js';
+import { shopLocation, samePartnershipArea } from '../shared/shop-location.js';
 import { ShopArt } from './shops.js';
 
 function postsForShop(gems, shopId) {
@@ -27,15 +27,17 @@ function ShopSummary({ shop, gems }) {
 
 function RelatedShops({ shop, shops, gems, selectShop }) {
   const district = String(shop.district || '').trim();
-  const nearby = district ? (shops || []).filter(candidate =>
-    String(candidate.id) !== String(shop.id) &&
-    String(candidate.district || '').trim() === district).slice(0, 3) : [];
+  const others = (shops || []).filter(candidate => String(candidate.id) !== String(shop.id));
+  const sameDistrict = district ? others.filter(candidate => String(candidate.district || '').trim() === district) : [];
+  const sameRegion = others.filter(candidate => !sameDistrict.includes(candidate) && samePartnershipArea(shop, candidate));
+  const nearby = [...sameDistrict, ...sameRegion].slice(0, 3);
 
-  const related=nearby.length?nearby:(shops||[]).filter(s=>s.id!==shop.id&&s.visitGuide).slice(0,3);
-  if(!related.length)return null;
+  const related = nearby.length ? nearby : others.filter(s => s.visitGuide).slice(0, 3);
+  if (!related.length) return null;
+  const heading = sameDistrict.length ? '같은 동네, 다른 발견' : sameRegion.length ? '같은 지역, 다른 발견' : '다른 동네의 가게';
   return h('section', { className: 'related-shops', 'aria-labelledby': 'related-shops-heading' },
-    h('h2', { id: 'related-shops-heading' }, nearby.length?'같은 동네, 다른 발견':'다른 동네의 가게'),
-    related.length ? h('div', { className: 'related-shops-grid' }, related.map(candidate => {
+    h('h2', { id: 'related-shops-heading' }, heading),
+    h('div', { className: 'related-shops-grid' }, related.map(candidate => {
       const posts = postsForShop(gems, candidate.id);
       const photo = posts.find(post => post.photo)?.photo;
       const headline = posts.find(post => !post.catalog_post&&String(post.headline || '').trim())?.headline;
@@ -51,7 +53,7 @@ function RelatedShops({ shop, shops, gems, selectShop }) {
         h('strong', { className: 'related-shop-name' }, candidate.name),
         description && h('span', { className: 'related-shop-description' }, description),
         sample && h('span', { className: 'related-shop-sample' }, '시연용 가게')));
-    })) : h('p', { className: 'related-shops-empty' }, '아직 같은 동네의 다른 가게가 등록되지 않았어요.'));
+    })));
 }
 
 export { ShopSummary, RelatedShops };

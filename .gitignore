@@ -5,3 +5,4 @@
 /.env
 /.env.*
 /worker/approval-hash.json
+/.idea/

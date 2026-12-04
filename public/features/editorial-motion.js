@@ -1,6 +1,8 @@
-const heroSelector = '.night-edition > p, .night-overline, .night-cover h1 > span, .night-cover-story, .night-cover-foot';
-const sectionSelector = '.editorial-rule, .neighborhood-intro-heading, .discovery-glass-card, .taste-heading, .taste-card, .gazette-feed-heading, .gem-card, .visit-guide-intro, .visit-questions';
-const revealSelector = heroSelector + ', ' + sectionSelector;
+const revealSelector = [
+  '.night-cover h1 > span', '.editorial-rule', '.visit-guide-intro', '.visit-questions',
+  '.collage-stage .collage-picture', '.collage-stage .collage-caption', '.collage-stage .collage-detail',
+  '.journal-feature > img', '.journal-feature h2', '.journal-invitation', '.journal-contact-sheet > figure'
+].join(', ');
 
 // The default stylesheet is fully visible. Only elements registered by this
 // hook become pending, and every observer/frame is released when inactive.
@@ -54,14 +56,13 @@ function useEditorialMotion(rootRef, { active = true, paused = false, forceMotio
       });
     }
     function register(node) {
-      if (tracked.has(node) || seen.has(node) || node.closest('form, .filter-menu, .access-record')) return;
+      if (tracked.has(node) || seen.has(node) || node.closest('form, .access-record')) return;
       if (node.contains(document.activeElement)) { seen.add(node); return; }
-      const isHero = node.matches(heroSelector);
-      const peers = isHero ? [...root.querySelectorAll(heroSelector)] :
-        [...node.parentElement.children].filter(sibling => sibling.matches(sectionSelector));
+      const peers = [...node.parentElement.children].filter(sibling => sibling.matches(revealSelector));
       const position = Math.max(0, peers.indexOf(node));
       const mobile = window.matchMedia('(max-width: 720px)').matches;
-      const delay = isHero ? Math.min(position * 85, 425) : Math.min(position, 2) * (mobile ? 55 : 100);
+      let delay = Math.min(position, 2) * (mobile ? 55 : 100);
+      if (node.matches('.journal-contact-sheet > figure')) delay = position * (mobile ? 70 : 110);
       node.style.setProperty('--editorial-delay', delay + 'ms');
       node.classList.add('editorial-reveal');
       node.setAttribute('data-editorial-reveal', 'pending');
@@ -116,6 +117,7 @@ function useEditorialMotion(rootRef, { active = true, paused = false, forceMotio
     }
     function onFocus(event) {
       let node = event.target instanceof Element ? event.target : null;
+      node?.closest('.collage-photo')?.querySelectorAll('.editorial-reveal').forEach(part => reveal(part, true));
       while (node && node !== root) {
         if (tracked.has(node)) reveal(node, true);
         node = node.parentElement;

@@ -11,7 +11,7 @@ async function loadShops(db, room, author) {
     const business = saved ? {...JSON.parse(saved.details),updatedAt:saved.updated_at}
       : {...s.business,sample:false};
     const address = business.address || s.address || '';
-    return {...s,address,visitGuide:address===s.address?s.visitGuide:undefined,business,claimed:!!c,benefit:c?.benefit||s.benefit||''};
+    return {...s,address,visitGuide:address===s.address?s.visitGuide:undefined,business,claimed:!!c,benefit:c?.benefit??s.benefit??''};
   });
   const shop=catalog.find(s=>approved.results.some(v=>v.member_id===author && v.shop_id===s.id))||null;
   return { catalog, shop };

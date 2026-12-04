@@ -6,7 +6,8 @@ async function digest(text) {
 async function membership(request,db,path,body,write) {
   const token=(request.headers.get('Cookie')||'').match(/(?:^|;\s*)gem_session=([a-f0-9]{48})(?:;|$)/)?.[1];
   const sessionHash=token ? await digest(token) : '';
-  const cookie=value=>'gem_session='+value+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+(value?2592000:0);
+  const secure = new URL(request.url).protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';
+  const cookie=value=>'gem_session='+value+'; Path=/; HttpOnly'+(secure?'; Secure':'')+'; SameSite=Strict; Max-Age='+(value?2592000:0);
   if(write && path==='/api/session/logout'){
     await db.prepare('DELETE FROM member_sessions WHERE digest=?').bind(sessionHash).run();
     return json({ok:true},200,{'Set-Cookie':cookie('')});
@@ -31,4 +32,13 @@ async function membership(request,db,path,body,write) {
 async function currentSession({ user, db, room, author, shop }) {
   const claims=user?await db.prepare('SELECT id,shop_id,status FROM ownership_requests WHERE member_id=? AND room=? ORDER BY id DESC').bind(author,room).all():{results:[]};
   return json({user,shop,claims:claims.results});
+}
+async function renameMember({ db, author, body, stmt }) {
+  if (!isText(body.nickname, 24)) return fail('닉네임을 1자 이상 24자 이내로 입력해 주세요.');
+  const nickname = body.nickname.trim();
+  await db.batch([
+    stmt('UPDATE members SET nickname=? WHERE id=?', nickname, author),
+    stmt('UPDATE discoveries SET nickname=? WHERE author=?', nickname, author)
+  ]);
+  return json({ok:true});
 }

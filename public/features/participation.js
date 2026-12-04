@@ -1,19 +1,24 @@
-import {h,Button} from '../shared/ui.js';
+import {h} from '../shared/ui.js';
+
+const journalPhotos = ['journal-table.jpg', 'journal-stitch.jpg', 'journal-shelf.jpg', 'journal-cup.jpg'];
 
 // Entry points share the existing recommendation and personal report flows.
 function Participation({onRecommend,onReport}) {
-  return h('section',{className:'participation','aria-labelledby':'participation-title'},
-    h('div',{className:'participation-copy'},
-      h('p',{className:'participation-kicker'},'당신의 발견을 다음 사람에게'),
-      h('h2',{id:'participation-title'},'당신만 알고 있던',h('br'),'작은 보석을 꺼내주세요.'),
-      h('p',null,'지도만으로는 알기 어려운 동네의 작은 매력. 우연한 발걸음으로 발견한 맛집, 수선집, 책방을 함께 기록합니다.'),
-      h(Button,{onClick:onRecommend},'내 단골 가게 추천하기')),
-    h('div',{className:'participation-evidence'},
-      h('span',{className:'participation-gem','aria-hidden':true},'✧'),
-      h('h3',null,'방문을 돕는 한 장의 사진'),
-      h('p',null,'입구의 문턱, 계단, 경사로와 가게까지 오는 길. 현장에서 확인한 모습과 날짜를 남겨주세요.'),
-      h('ul',null,h('li',null,'현장 사진과 확인한 날짜'),h('li',null,'직접 확인한 진입·주문 정보'),h('li',null,'확인한 이동 구간과 장애물')),
-      h(Button,{variant:'secondary',onClick:onReport},'내 활동에서 현장 기록 남기기')));
+  return h('section',{className:'local-journal','aria-labelledby':'participation-title'},
+    h('div',{className:'journal-inner'},
+      h('header',{className:'journal-rule'},h('span',null,'동네 기록')),
+      h('div',{className:'journal-spread'},
+        h('div',{className:'journal-feature'},
+          h('img',{src:'/images/journal-lane.jpg',alt:'골목을 따라 이어진 동네 풍경',loading:'lazy',decoding:'async'}),
+          h('h2',{id:'participation-title'},h('span',null,'우리 동네 단골집을'),' ',h('span',null,'소개해 주세요.'))),
+        h('div',{className:'journal-invitation'},
+          h('p',null,'단골만 아는 메뉴, 바짓단을 꼭 맞게 고쳐 주는 수선집, 한 권 더 들춰보게 되는 책방. 다시 찾는 가게가 있다면 그 이유를 들려주세요.'),
+          h('button',{type:'button',className:'journal-link',onClick:onRecommend},'내 단골 가게 추천하기'),
+          h('h3',null,'방문을 돕는 한 장의 사진'),
+          h('p',null,'골목의 계단이나 입구의 문턱·경사로를 사진에 담아주세요. 직접 확인한 날짜와 위치를 적으면 다음 사람이 방문을 준비할 수 있어요.'),
+          h('button',{type:'button',className:'journal-link',onClick:onReport},'내 활동에서 현장 기록 남기기'))),
+      h('div',{className:'journal-contact-sheet','aria-hidden':true},
+        journalPhotos.map(file=>h('figure',{key:file},h('img',{src:'/images/'+file,alt:'',loading:'lazy',decoding:'async'}))))));
 }
 
 export {Participation};

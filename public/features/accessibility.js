@@ -69,7 +69,7 @@ function AccessReports({shop,onWrite,busy,refreshGems,embedded=false,openAccessR
   const reportProps={shopName:shop.name,onConfirm:confirmReport,busy};
   return h('section',{className:'gem-note entrance'},embedded
     ? h('h3',null,shop.name+(form?' · 새 현장 기록':' 접근성 기록'))
-    : h('h2',null,'배리어프리 · 가는 길과 입구'),
+    : h('h2',null,'가는 길'),
     !form && h(PlaceEvidence,{shop}),
     !(embedded&&form) && latest && h(AccessRecord,{...reportProps,record:latest,latest:true}),
     !(embedded&&form) && earlier.length>0 && h('details',{className:'earlier-reports'},
