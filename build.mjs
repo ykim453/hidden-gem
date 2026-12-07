@@ -13,7 +13,10 @@ function publicAssets(dir) {
 
 const assets = Object.fromEntries(publicAssets('public'));
 const shops = JSON.parse(fs.readFileSync('worker/shops.json', 'utf8'));
-const approvalHash = JSON.parse(fs.readFileSync('worker/approval-hash.json', 'utf8'));
+const approvalHashPath = 'worker/approval-hash.json';
+const approvalHash = fs.existsSync(approvalHashPath)
+  ? JSON.parse(fs.readFileSync(approvalHashPath, 'utf8'))
+  : '';
 const features = ['accounts', 'shops', 'discoveries', 'shop-claims', 'accessibility', 'partnerships', 'coupons', 'practice-coupons', 'stamps'];
 const workerFiles = ['worker/shared/http.js', ...features.map(name => 'worker/features/' + name + '.js'), 'worker/router.js'];
 const worker = [
