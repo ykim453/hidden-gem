@@ -158,6 +158,7 @@ Node.js **22.13 이상**에서 별도 외부 패키지 설치 없이 바로 실�
 |---|---|---|
 | DB ERD 문서 · 다이어그램 | [docs/DB_ERD.md](docs/DB_ERD.md), [docs/db-erd.png](docs/db-erd.png) | `drizzle/0000`~`0015` 기반 활성 18 테이블 Crow's Foot ERD · Mermaid `erDiagram` · 무결성 제약 명세 |
 | 프로젝트 발표 자료 | [presentation/숨은보석_프로젝트_발표자료.pptx](presentation/%EC%88%A8%EC%9D%80%EB%B3%B4%EC%84%9D_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_%EB%B0%9C%ED%91%9C%EC%9E%90%EB%A3%8C.pptx) | 중복 슬라이드를 제거·병합해 핵심 흐름으로 압축한 **25슬라이드** 발표 자료 (4인 팀 · 최신 Crow's Foot ERD 반영) |
+| 프로젝트 발표 대본 | [presentation/발표_대본.md](presentation/%EB%B0%9C%ED%91%9C_%EB%8C%80%EB%B3%B8.md) | 25슬라이드 1:1 매칭 구어체 대본(11~12분) · 4인 파트 배분표 · 53초 시연 영상 실시간 내레이션 큐 · 예상 Q&A 6종 |
 | 화면 시연 영상 | [demo-video/hidden-gem-demo.mp4](demo-video/hidden-gem-demo.mp4) | 카카오 로그인 → 발견·주소 검색 → 지도·배리어프리 → 4자리 PIN 쿠폰 → 다중 도장 → 운영자 데스크 53초 FHD(1920×1080 · 60fps) 데모 |
 | 기능 상세 명세서 | [개발계획서_기능목록.txt](%EA%B0%9C%EB%B0%9C%EA%B3%84%ED%9A%8D%EC%84%9C_%EA%B8%B0%EB%8A%A5%EB%AA%A9%EB%A1%9D.txt) | 최신 구현(카카오 OAuth 2.0, 4자리 매장 PIN, 다중 도장, 운영자 데스크)과 동기화된 기능 명세 |
 

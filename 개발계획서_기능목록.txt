@@ -140,5 +140,6 @@
 [DB ERD 및 프로젝트 산출물]
 - DB ERD(`docs/DB_ERD.md`, `docs/db-erd.png`): `drizzle/0000`~`0015` 16개 마이그레이션 기준 전체 21개 테이블(핵심 활성 18개 + 하위 호환 보존 3개 `guest_shops`, `threads`, `replies`)의 Crow's Foot 다이어그램, Mermaid `erDiagram`, PK/FK/UNIQUE/CHECK 제약을 정리한다.
 - 발표 자료(`presentation/숨은보석_프로젝트_발표자료.pptx`): 중복·반복 슬라이드를 제거 및 병합해 핵심 25슬라이드(4인 팀)로 압축하고 최신 Crow's Foot DB ERD를 반영한다.
+- 발표 대본(`presentation/발표_대본.md`): 25슬라이드 1:1 매칭 구어체 발표 대본(11~12분), 4인 분담 타임테이블, 53초 시연 영상 실시간 내레이션 큐 및 예상 Q&A 6종을 제공한다.
 - 화면 시연 영상(`demo-video/hidden-gem-demo.mp4`): 카카오 로그인부터 4자리 매장 PIN 쿠폰, 다중 도장, 운영자 데스크까지 53초 FHD(1920×1080 · 60fps) 실동작 데모를 제공한다.
 
