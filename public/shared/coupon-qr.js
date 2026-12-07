@@ -33,9 +33,9 @@ function readCouponLink(text) {
   let url;
   try { url=new URL(text); } catch { return null; }
   if (url.origin!==location.origin || url.pathname!==location.pathname) return null;
-  const code=(url.searchParams.get('coupon') || '').trim().toUpperCase();
+  const code=normalizeCouponInput(url.searchParams.get('coupon') || '');
   const sharedRoom=new URLSearchParams(url.hash.slice(1)).get('room') || '';
-  return couponCode.test(code)
+  return code
     ? {code, room:/^[a-f0-9]{32}$/.test(sharedRoom) ? sharedRoom : undefined} : null;
 }
 

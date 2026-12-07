@@ -1,6 +1,6 @@
 import { h, useEffect, useState, Button } from "./shared/ui.js";
 import { api, room } from "./shared/api.js";
-import { normalizeCouponInput } from "./shared/coupon-qr.js";
+import { formatShortCode, normalizeCouponInput } from "./shared/coupon-qr.js";
 import { LoginPanel, joinAsResident } from "./features/accounts.js";
 import { ClaimsDesk } from "./features/shop-claims.js";
 import { Shops } from "./features/shops.js";
@@ -207,10 +207,10 @@ function App() {
       account && h(LoginPanel,{session,recovery,setRecovery,refresh:async()=>{await Promise.all([refreshSession(),refreshShops()]);},run,busy,close:()=>setAccount(false)}),
       ready && incomingCoupon && h('section', { className: 'incoming-coupon-banner', 'aria-label': '받은 옆가게 쿠폰' },
         h('div', null,
-          h('span', { className: 'incoming-coupon-tag' }, 'QR 옆가게 쿠폰 · ' + incomingCoupon),
+          h('span', { className: 'incoming-coupon-tag' }, '옆가게 쿠폰 · ' + (/^\d{6}$/.test(incomingCoupon) ? formatShortCode(incomingCoupon) : incomingCoupon)),
           h('p', null, session.shop
             ? '사용처 점주로 로그인되어 있어요. 바로 쿠폰 조회 및 사용 확인을 진행할 수 있어요.'
-            : '버튼을 누르면 내 쿠폰함에 바로 저장되어 매장에서 QR로 제시할 수 있어요.')),
+            : '버튼을 누르면 내 쿠폰함에 바로 저장되어 매장에서 직원 PIN(4자리)이나 6자리 코드·QR로 사용할 수 있어요.')),
         h('div', { className: 'incoming-coupon-actions' },
           session.shop
             ? h(Button, { disabled: busy, onClick: openIncomingForRedemption }, '매장 사용 확인으로 열기')

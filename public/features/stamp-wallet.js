@@ -124,7 +124,7 @@ function StampWallet({userId, ownShopId, onSignIn, busy, shops, initialShopId}) 
   }
 
   return h('div', {className:'stamp-wallet'},
-    h('p', {className:'stamp-wallet-intro'}, '참여 가게에서 결제할 때 쿠폰 코드를 보여 주세요. 구매할 때마다 도장 1개를 모으고, 다음 방문에 같은 가게의 도장 10개를 쓰면 한 번 할인받을 수 있어요. 할인 내용은 가게마다 달라요.'),
+    h('p', {className:'stamp-wallet-intro'}, '참여 가게에서 결제할 때 도장 카드 QR이나 코드를 보여 주세요. 구매 수량만큼(1회 1~10개) 도장을 모으고, 같은 가게의 도장 10개를 모으면 보상 쿠폰 1회로 사용할 수 있어요. 혜택은 가게마다 달라요.'),
     !userId && h(Button, {onClick:onSignIn,disabled:busy}, '로그인하고 내 쿠폰 보기'),
     userId && !wallet && !error && h('p', {role:'status'}, '도장을 불러오는 중이에요.'),
     error && h('div', null, h('p', {role:'alert'}, error),

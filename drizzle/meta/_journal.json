@@ -78,6 +78,34 @@
       "when": 1796349600000,
       "tag": "0010_practice_coupons",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1796353200000,
+      "tag": "0011_sales_based_coupons",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1796356800000,
+      "tag": "0012_multi_stamps",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1796360400000,
+      "tag": "0013_admin_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1796364000000,
+      "tag": "0014_shop_pin_and_short_code",
+      "breakpoints": true
     }
   ]
 }
