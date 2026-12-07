@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
+import http from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
 import worker from '../dist/server/index.js';
 
@@ -21,8 +23,8 @@ function database(files = migrations){
     catch(error){sqlite.exec('ROLLBACK');throw error;}
   }}};
 }
-function client(DB,room='a'.repeat(32)){
-  let cookie='';
+function client(DB,room='a'.repeat(32),initialCookie=''){
+  let cookie=initialCookie;
   return {async request(path,body,overrideRoom=room){
     const response=await worker.fetch(new Request('https://hidden-gem.test/api'+path,{
       method:body===undefined?'GET':'POST',headers:{'X-Swap-Room':overrideRoom,...(cookie?{Cookie:cookie}:{}),...(body===undefined?{}:{'content-type':'application/json'})},
@@ -32,7 +34,19 @@ function client(DB,room='a'.repeat(32)){
     return {status:response.status,data:await response.json()};
   }};
 }
-async function resident(DB,name){const c=client(DB);assert.equal((await c.request('/session/join',{nickname:name})).status,200);return c;}
+async function resident(DB,name){
+  const id=crypto.randomUUID();
+  const recoveryHash=crypto.createHash('sha256').update(crypto.randomBytes(24).toString('hex')).digest('hex');
+  const sessionToken=crypto.randomBytes(24).toString('hex');
+  const sessionDigest=crypto.createHash('sha256').update(sessionToken).digest('hex');
+  try {
+    DB.prepare('INSERT INTO members(id,nickname,recovery_hash,kakao_id) VALUES(?,?,?,?)').bind(id,name,recoveryHash,'kakao-'+id).run();
+  } catch {
+    DB.prepare('INSERT INTO members(id,nickname,recovery_hash) VALUES(?,?,?)').bind(id,name,recoveryHash).run();
+  }
+  DB.prepare("INSERT INTO member_sessions VALUES(?,?,datetime('now','+30 days'))").bind(sessionDigest,id).run();
+  return client(DB,'a'.repeat(32),'gem_session='+sessionToken);
+}
 
 test('renaming keeps the account and changes only its own recommendation bylines', async()=>{
   const {sqlite,DB}=database();
@@ -525,30 +539,41 @@ test('a shop issues one partner coupon per sale so multiple purchases can issue 
 test('session cookie sets Secure only on HTTPS or forwarded HTTPS requests', async () => {
   const {sqlite, DB} = database();
   const room = 'a'.repeat(32);
+  const env = { DB, KAKAO_REST_API_KEY: 'test-key' };
   try {
-    const join = (url, extraHeaders = {}) => worker.fetch(new Request(url, {
+    const logout = (url, extraHeaders = {}) => worker.fetch(new Request(url, {
       method: 'POST',
       headers: { 'X-Swap-Room': room, 'content-type': 'application/json', ...extraHeaders },
-      body: JSON.stringify({ nickname: '이웃 테스트' })
-    }), { DB });
+      body: JSON.stringify({})
+    }), env);
+    const oauthStart = (url, extraHeaders = {}) => worker.fetch(new Request(url, {
+      method: 'GET',
+      headers: extraHeaders
+    }), env);
 
-    const httpsRes = await join('https://hidden-gem.test/api/session/join');
+    const httpsRes = await logout('https://hidden-gem.test/api/session/logout');
     assert.equal(httpsRes.status, 200);
     const httpsCookie = httpsRes.headers.get('set-cookie') || '';
     assert.match(httpsCookie, /HttpOnly/);
     assert.match(httpsCookie, /SameSite=Strict/);
     assert.match(httpsCookie, /;\s*Secure/);
 
-    const lanHttpRes = await join('http://192.168.0.10:3000/api/session/join');
+    const lanHttpRes = await logout('http://192.168.0.10:3000/api/session/logout');
     assert.equal(lanHttpRes.status, 200);
     const lanCookie = lanHttpRes.headers.get('set-cookie') || '';
     assert.match(lanCookie, /HttpOnly/);
     assert.match(lanCookie, /SameSite=Strict/);
     assert.doesNotMatch(lanCookie, /;\s*Secure/);
 
-    const forwardedHttpsRes = await join('http://192.168.0.10:3000/api/session/join', { 'X-Forwarded-Proto': 'https' });
+    const forwardedHttpsRes = await logout('http://192.168.0.10:3000/api/session/logout', { 'X-Forwarded-Proto': 'https' });
     assert.equal(forwardedHttpsRes.status, 200);
     assert.match(forwardedHttpsRes.headers.get('set-cookie') || '', /;\s*Secure/);
+
+    const oauthHttps = await oauthStart(`https://hidden-gem.test/api/auth/kakao/start?room=${room}`);
+    assert.match(oauthHttps.headers.get('set-cookie') || '', /SameSite=Lax/);
+    assert.match(oauthHttps.headers.get('set-cookie') || '', /;\s*Secure/);
+    const oauthLan = await oauthStart(`http://192.168.0.10:3000/api/auth/kakao/start?room=${room}`);
+    assert.doesNotMatch(oauthLan.headers.get('set-cookie') || '', /;\s*Secure/);
   } finally { sqlite.close(); }
 });
 
@@ -809,6 +834,172 @@ test('partner coupons support 6-digit short codes, 4-digit store PIN redemption,
     })).status, 200);
     assert.equal((await targetOwner.request('/coupons/lookup', { code: second.short_code })).data.status, 'used');
   } finally { sqlite.close(); }
+});
+
+test('kakao oauth supports real authorization flow, csrf/replay defense, re-login, and account linking', async () => {
+  const { sqlite, DB } = database();
+  const room = 'b'.repeat(32);
+  let lastTokenBody = '';
+  let mockProfile = { id: 42424242, kakao_account: { profile: { nickname: '카카오 이광빈' } } };
+
+  const mockKakao = http.createServer((req, res) => {
+    const chunks = [];
+    req.on('data', c => chunks.push(c));
+    req.on('end', () => {
+      if (req.method === 'POST' && req.url === '/oauth/token') {
+        lastTokenBody = Buffer.concat(chunks).toString('utf8');
+        const params = new URLSearchParams(lastTokenBody);
+        if (params.get('code') === 'bad-code') {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'invalid_grant' }));
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ access_token: 'mock-access-' + params.get('code') }));
+        return;
+      }
+      if (req.method === 'GET' && req.url === '/v2/user/me') {
+        if (req.headers.authorization !== 'Bearer mock-access-good-code') {
+          res.writeHead(401, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ msg: 'unauthorized' }));
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(mockProfile));
+        return;
+      }
+      res.writeHead(404);
+      res.end();
+    });
+  });
+
+  await new Promise(resolve => mockKakao.listen(0, '127.0.0.1', resolve));
+  const { port } = mockKakao.address();
+  const mockBase = `http://127.0.0.1:${port}`;
+  const kakaoEnv = {
+    DB,
+    KAKAO_REST_API_KEY: 'test-kakao-rest-key',
+    KAKAO_CLIENT_SECRET: 'test-kakao-secret',
+    KAKAO_AUTH_BASE: mockBase,
+    KAKAO_API_BASE: mockBase
+  };
+
+  function getSetCookies(res) {
+    return typeof res.headers.getSetCookie === 'function'
+      ? res.headers.getSetCookie()
+      : (res.headers.get('set-cookie') ? [res.headers.get('set-cookie')] : []);
+  }
+  function extractCookiePair(cookies, name) {
+    const match = cookies.find(c => c.startsWith(name + '='));
+    return match ? match.split(';')[0] : '';
+  }
+
+  try {
+    // 1. Unconfigured fallback
+    const unconfSession = await (await worker.fetch(new Request('https://hidden-gem.test/api/session', {
+      headers: { 'X-Swap-Room': room }
+    }), { DB })).json();
+    assert.deepEqual(unconfSession.auth, { kakaoEnabled: false, kakaoLinked: false });
+
+    const unconfStart = await worker.fetch(new Request(`https://hidden-gem.test/api/auth/kakao/start?room=${room}`), { DB });
+    assert.equal(unconfStart.status, 302);
+    assert.equal(unconfStart.headers.get('location'), `/?auth_error=kakao_unconfigured#room=${room}`);
+
+    // 2. Configured session exposes kakaoEnabled: true
+    const confSession = await (await worker.fetch(new Request('https://hidden-gem.test/api/session', {
+      headers: { 'X-Swap-Room': room }
+    }), kakaoEnv)).json();
+    assert.deepEqual(confSession.auth, { kakaoEnabled: true, kakaoLinked: false });
+
+    // 3. Start OAuth issues state cookie & Kakao authorize redirect
+    const startRes = await worker.fetch(new Request(`https://hidden-gem.test/api/auth/kakao/start?room=${room}`), kakaoEnv);
+    assert.equal(startRes.status, 302);
+    const authorizeUrl = new URL(startRes.headers.get('location'));
+    assert.equal(authorizeUrl.origin + authorizeUrl.pathname, mockBase + '/oauth/authorize');
+    assert.equal(authorizeUrl.searchParams.get('client_id'), 'test-kakao-rest-key');
+    assert.equal(authorizeUrl.searchParams.get('redirect_uri'), 'https://hidden-gem.test/api/auth/kakao/callback');
+    assert.equal(authorizeUrl.searchParams.get('response_type'), 'code');
+    const state = authorizeUrl.searchParams.get('state');
+    assert.match(state, /^[a-f0-9]{32}$/);
+    const startCookies = getSetCookies(startRes);
+    const stateCookieRaw = startCookies.find(c => c.startsWith('gem_oauth_state='));
+    assert.ok(stateCookieRaw.includes('HttpOnly') && stateCookieRaw.includes('SameSite=Lax'));
+    const stateCookie = stateCookieRaw.split(';')[0];
+
+    // 4. CSRF defense: callback without matching state cookie fails
+    const csrfRes = await worker.fetch(
+      new Request(`https://hidden-gem.test/api/auth/kakao/callback?code=good-code&state=${state}`),
+      kakaoEnv
+    );
+    assert.equal(csrfRes.status, 302);
+    assert.equal(csrfRes.headers.get('location'), '/?auth_error=kakao_invalid_state');
+
+    // 5. Successful Kakao callback creates member, sets session cookie, preserves room hash
+    const cbRes = await worker.fetch(new Request(`https://hidden-gem.test/api/auth/kakao/callback?code=good-code&state=${state}`, {
+      headers: { Cookie: stateCookie }
+    }), kakaoEnv);
+    assert.equal(cbRes.status, 302);
+    assert.equal(cbRes.headers.get('location'), `/?auth=kakao#room=${room}`);
+    assert.ok(lastTokenBody.includes('client_secret=test-kakao-secret'));
+    const cbCookies = getSetCookies(cbRes);
+    const sessionPair = extractCookiePair(cbCookies, 'gem_session');
+    assert.ok(sessionPair.startsWith('gem_session='));
+    assert.ok(cbCookies.find(c => c.startsWith('gem_session=')).includes('SameSite=Strict'));
+
+    const loggedSession = await (await worker.fetch(new Request('https://hidden-gem.test/api/session', {
+      headers: { 'X-Swap-Room': room, Cookie: sessionPair }
+    }), kakaoEnv)).json();
+    assert.equal(loggedSession.user.name, '카카오 이광빈');
+    assert.deepEqual(loggedSession.auth, { kakaoEnabled: true, kakaoLinked: true });
+    const firstMemberId = loggedSession.user.id;
+
+    // 6. Replay defense: reusing the same state fails
+    const replayRes = await worker.fetch(new Request(`https://hidden-gem.test/api/auth/kakao/callback?code=good-code&state=${state}`, {
+      headers: { Cookie: stateCookie }
+    }), kakaoEnv);
+    assert.equal(replayRes.status, 302);
+    assert.equal(replayRes.headers.get('location'), '/?auth_error=kakao_invalid_state');
+
+    // 7. User cancel flow
+    const cancelStart = await worker.fetch(new Request(`https://hidden-gem.test/api/auth/kakao/start?room=${room}`), kakaoEnv);
+    const cancelState = new URL(cancelStart.headers.get('location')).searchParams.get('state');
+    const cancelCookie = extractCookiePair(getSetCookies(cancelStart), 'gem_oauth_state');
+    const cancelCb = await worker.fetch(new Request(`https://hidden-gem.test/api/auth/kakao/callback?error=access_denied&state=${cancelState}`, {
+      headers: { Cookie: cancelCookie }
+    }), kakaoEnv);
+    assert.equal(cancelCb.status, 302);
+    assert.equal(cancelCb.headers.get('location'), `/?auth_error=kakao_cancelled#room=${room}`);
+
+    // 8. Re-login with same Kakao ID reuses the exact same member account
+    const reloginStart = await worker.fetch(new Request(`https://hidden-gem.test/api/auth/kakao/start?room=${room}`), kakaoEnv);
+    const reloginState = new URL(reloginStart.headers.get('location')).searchParams.get('state');
+    const reloginStateCookie = extractCookiePair(getSetCookies(reloginStart), 'gem_oauth_state');
+    const reloginCb = await worker.fetch(new Request(`https://hidden-gem.test/api/auth/kakao/callback?code=good-code&state=${reloginState}`, {
+      headers: { Cookie: reloginStateCookie }
+    }), kakaoEnv);
+    const reloginSessionPair = extractCookiePair(getSetCookies(reloginCb), 'gem_session');
+    const reloginSession = await (await worker.fetch(new Request('https://hidden-gem.test/api/session', {
+      headers: { 'X-Swap-Room': room, Cookie: reloginSessionPair }
+    }), kakaoEnv)).json();
+    assert.equal(reloginSession.user.id, firstMemberId);
+
+    // 9. Legacy guest join and recovery login endpoints are rejected (Kakao-only login)
+    const joinRes = await worker.fetch(new Request('https://hidden-gem.test/api/session/join', {
+      method: 'POST',
+      headers: { 'X-Swap-Room': room, 'content-type': 'application/json' },
+      body: JSON.stringify({ nickname: '기존 이웃' })
+    }), kakaoEnv);
+    assert.equal(joinRes.status, 403);
+    const loginRes = await worker.fetch(new Request('https://hidden-gem.test/api/session/login', {
+      method: 'POST',
+      headers: { 'X-Swap-Room': room, 'content-type': 'application/json' },
+      body: JSON.stringify({ recovery: 'a'.repeat(48) })
+    }), kakaoEnv);
+    assert.equal(loginRes.status, 403);
+  } finally {
+    await new Promise(resolve => mockKakao.close(resolve));
+    sqlite.close();
+  }
 });
 
 

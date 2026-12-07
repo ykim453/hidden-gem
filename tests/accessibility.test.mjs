@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import worker from '../dist/server/index.js';
 
@@ -21,8 +22,8 @@ function database(){
     catch(error){sqlite.exec('ROLLBACK');throw error;}
   }}};
 }
-function client(DB,room='a'.repeat(32)){
-  let cookie='';
+function client(DB,room='a'.repeat(32),initialCookie=''){
+  let cookie=initialCookie;
   return {async request(path,body,overrideRoom=room){
     const response=await worker.fetch(new Request('https://hidden-gem.test/api'+path,{
       method:body===undefined?'GET':'POST',headers:{'X-Swap-Room':overrideRoom,...(cookie?{Cookie:cookie}:{}),...(body===undefined?{}:{'content-type':'application/json'})},
@@ -32,7 +33,15 @@ function client(DB,room='a'.repeat(32)){
     return {status:response.status,data:await response.json()};
   }};
 }
-async function resident(DB,name){const c=client(DB);assert.equal((await c.request('/session/join',{nickname:name})).status,200);return c;}
+async function resident(DB,name){
+  const id=crypto.randomUUID();
+  const recoveryHash=crypto.createHash('sha256').update(crypto.randomBytes(24).toString('hex')).digest('hex');
+  const sessionToken=crypto.randomBytes(24).toString('hex');
+  const sessionDigest=crypto.createHash('sha256').update(sessionToken).digest('hex');
+  DB.prepare('INSERT INTO members(id,nickname,recovery_hash,kakao_id) VALUES(?,?,?,?)').bind(id,name,recoveryHash,'kakao-'+id).run();
+  DB.prepare("INSERT INTO member_sessions VALUES(?,?,datetime('now','+30 days'))").bind(sessionDigest,id).run();
+  return client(DB,'a'.repeat(32),'gem_session='+sessionToken);
+}
 
 
 const shopId=2026951475;

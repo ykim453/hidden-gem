@@ -464,7 +464,7 @@ html,body{background:var(--paper);color:var(--ink)}body{font-size:16px}
   .activity-overview > .activity-section {padding: 16px}
 }
 
-/* 계정 로그인 키 보관 및 점주 메뉴 행 편집기 */
+/* 점주 메뉴 행 편집기 */
 .recovery-key-box {
   margin-top: 14px;
   padding: 14px 16px;

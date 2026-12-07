@@ -1,7 +1,7 @@
 import { h, useEffect, useState, Button } from "./shared/ui.js";
 import { api, room } from "./shared/api.js";
 import { formatShortCode, normalizeCouponInput } from "./shared/coupon-qr.js";
-import { LoginPanel, joinAsResident } from "./features/accounts.js";
+import { LoginPanel } from "./features/accounts.js";
 import { ClaimsDesk } from "./features/shop-claims.js";
 import { Shops } from "./features/shops.js";
 import { MapExplorer } from "./features/map-explorer.js";
@@ -71,7 +71,6 @@ function App() {
   const [selection, setSelected] = useState(null);
   const selected = shops.find(s=>s.id===selection?.id)||selection;
   const [account, setAccount] = useState(false);
-  const [recovery, setRecovery] = useState('');
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
@@ -105,6 +104,19 @@ function App() {
   }, [page, activityView, session.shop?.id, busy]);
 
   useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const authOk = params.get('auth') || '';
+    const authErr = params.get('auth_error') || '';
+    if (authOk || authErr) {
+      const url = new URL(location.href);
+      url.searchParams.delete('auth');
+      url.searchParams.delete('auth_error');
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+      if (authOk === 'kakao' || authOk === 'kakao_linked') setNotice('카카오 계정으로 로그인했어요.');
+      else if (authErr === 'kakao_cancelled') setNotice('카카오 로그인을 취소했어요.');
+      else if (authErr === 'kakao_unconfigured') setError('서버에 KAKAO_REST_API_KEY가 아직 설정되지 않았어요. .env 파일에 REST API 키를 설정한 뒤 서버를 재시작해 주세요.');
+      else if (authErr) setError('카카오 로그인을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    }
     Promise.all([refreshSession(), refreshShops()])
       .catch(err => setError(err.message)).finally(() => setReady(true));
   }, []);
@@ -134,27 +146,21 @@ function App() {
     finally { setBusy(false); }
   }
 
-  async function enter(announce = false) {
-    const current = await api('/session');
-    let created = false;
-    if (!current.user) {
-      setRecovery(await joinAsResident());
-      created = true;
-    }
-    await refreshSession();
-    if (announce && created) {
-      setNotice('이웃 계정이 생성되었어요. 상단 닉네임에서 로그인 키를 보관하면 다른 기기에서도 이어서 이용할 수 있어요.');
-    }
-  }
   function signIn() {
-    if (session.user) { setAccount(true); window.scrollTo(0,0); return; }
-    return run(() => enter(true));
+    setAccount(true);
+    window.scrollTo(0, 0);
   }
   const selectShop = s => {setSelected(s); if(page!=='detail') setOrigin(page); navigate('detail');};
-  const onWrite = action => run(async () => {
-    if (!session.user) await enter();
-    await action();
-  });
+  const onWrite = action => {
+    if (!session.user) {
+      setError('');
+      setNotice('카카오 계정으로 로그인한 뒤 이용할 수 있어요.');
+      setAccount(true);
+      window.scrollTo(0, 0);
+      return;
+    }
+    return run(action);
+  };
   function dismissIncomingCoupon() {
     setIncomingCoupon('');
     clearCouponQuery();
@@ -204,7 +210,7 @@ function App() {
       }, h('span', {className:'nav-symbol '+key, 'aria-hidden':true}, h(NavIcon, {tab:key})), label))),
       h(Button, { variant: 'account', onClick: signIn, disabled: !ready || busy }, actor || '로그인'))),
     h('main', { className: 'shell', id: 'main' },
-      account && h(LoginPanel,{session,recovery,setRecovery,refresh:async()=>{await Promise.all([refreshSession(),refreshShops()]);},run,busy,close:()=>setAccount(false)}),
+      account && h(LoginPanel,{session,refresh:async()=>{await Promise.all([refreshSession(),refreshShops()]);},run,busy,close:()=>setAccount(false)}),
       ready && incomingCoupon && h('section', { className: 'incoming-coupon-banner', 'aria-label': '받은 옆가게 쿠폰' },
         h('div', null,
           h('span', { className: 'incoming-coupon-tag' }, '옆가게 쿠폰 · ' + (/^\d{6}$/.test(incomingCoupon) ? formatShortCode(incomingCoupon) : incomingCoupon)),

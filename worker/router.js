@@ -1,4 +1,6 @@
 async function api(request, env, path) {
+  const db = env.DB;
+  if (path.startsWith('/api/auth/kakao/')) return handleKakaoAuth(request, env, db, path);
   const room = request.headers.get('X-Swap-Room') || '';
   const practice = path.startsWith('/api/practice-coupons/');
   if (!practice && !/^[a-f0-9]{32}$/.test(room)) return fail('공유 주소를 다시 열어 주세요.');
@@ -10,7 +12,6 @@ async function api(request, env, path) {
     try { body = await request.json(); } catch { return fail('입력 내용을 확인해 주세요.'); }
     if (!body || typeof body !== 'object') return fail('입력 내용을 확인해 주세요.');
   }
-  const db=env.DB;
   if (practice) return write ? handlePracticeCoupons(db, path, body) : fail('POST 요청이 필요해요.', 405);
   const user=await membership(request,db,path,body,write);
   if(user instanceof Response)return user;
