@@ -727,5 +727,90 @@ test('address-based shop recommendation creates new shop and gracefully appends 
   } finally { sqlite.close(); }
 });
 
+test('partner coupons support 6-digit short codes, 4-digit store PIN redemption, and 5-attempt lockout with owner fallback', async () => {
+  const { sqlite, DB } = database();
+  const room = 'a'.repeat(32);
+  const issuerShop = 2026951475; // 전야제
+  const targetShop = 2091688571; // 커피퐁당
+  try {
+    const issuerOwner = await resident(DB, '전야제 점주');
+    const targetOwner = await resident(DB, '커피퐁당 점주');
+    const guest = await resident(DB, '손님 A');
+    const stranger = await resident(DB, '다른 손님');
+
+    const approve = sqlite.prepare("INSERT INTO ownership_requests(room,shop_id,member_id,benefit,status) VALUES(?,?,?,'아메리카노 1,000원 할인','approved')");
+    approve.run(room, issuerShop, (await issuerOwner.request('/session')).data.user.id);
+    approve.run(room, targetShop, (await targetOwner.request('/session')).data.user.id);
+    const proposalId = Number(sqlite.prepare("INSERT INTO proposals(room,sender,receiver,message,status) VALUES(?,?,?,'제휴','accepted')")
+      .run(room, issuerShop, targetShop).lastInsertRowid);
+
+    // 1. Non-owners cannot view/set store PIN; invalid PIN format is rejected
+    assert.equal((await guest.request('/coupons/pin')).status, 403);
+    assert.equal((await guest.request('/coupons/pin', { pin: '1234' })).status, 403);
+    assert.deepEqual((await targetOwner.request('/coupons/pin')).data, { hasPin: false, updatedAt: null });
+    for (const badPin of ['', '123', '12345', 'abcd', '12 34']) {
+      assert.equal((await targetOwner.request('/coupons/pin', { pin: badPin })).status, 400);
+    }
+
+    // 2. Issuing generates a 6-digit short_code alongside G-code; guest claims using spaced 6-digit code
+    const issued = await issuerOwner.request('/coupons/issue', {
+      proposalId, shopId: targetShop, purchaseRef: '20261207-PIN01', issuerPurchase: 15000
+    });
+    assert.equal(issued.status, 200);
+    assert.match(issued.data.short_code, /^\d{6}$/);
+    assert.equal(issued.data.target_has_pin, false);
+    const spacedShort = issued.data.short_code.slice(0, 3) + ' ' + issued.data.short_code.slice(3);
+    const claimed = await guest.request('/coupons/claim', { code: spacedShort });
+    assert.equal(claimed.status, 200);
+    assert.equal(claimed.data.code, issued.data.code);
+    assert.equal(claimed.data.short_code, issued.data.short_code);
+
+    // 3. Before target shop sets a PIN, redeem-pin returns 409
+    assert.equal((await guest.request('/coupons/redeem-pin', { code: issued.data.short_code, pin: '2580' })).status, 409);
+
+    // 4. Target owner sets 4-digit store PIN; guest wallet reflects target_has_pin = true
+    assert.equal((await targetOwner.request('/coupons/pin', { pin: '2580' })).status, 200);
+    assert.equal((await targetOwner.request('/coupons/pin')).data.hasPin, true);
+    assert.equal((await guest.request('/coupons')).data[0].target_has_pin, true);
+
+    // 5. Another user cannot redeem guest's coupon via PIN; wrong PIN returns 403
+    assert.equal((await stranger.request('/coupons/redeem-pin', { code: issued.data.code, pin: '2580' })).status, 404);
+    assert.equal((await guest.request('/coupons/redeem-pin', { code: issued.data.code, pin: '0000' })).status, 403);
+
+    // 6. Correct PIN redeems once atomically with amounts; repeat returns 409
+    const redeemed = await guest.request('/coupons/redeem-pin', {
+      code: spacedShort, pin: '2580', purchaseAmount: 9000, discountAmount: 1000
+    });
+    assert.equal(redeemed.status, 200);
+    assert.equal(redeemed.data.payable_amount, 8000);
+    assert.equal((await guest.request('/coupons/redeem-pin', { code: issued.data.code, pin: '2580' })).status, 409);
+    assert.equal((await guest.request('/coupons')).data[0].status, 'used');
+
+    // 7. 5 wrong PIN attempts lock PIN entry (429), while owner lookup & redeem via 6-digit short code still succeeds
+    const second = (await issuerOwner.request('/coupons/issue', {
+      proposalId, shopId: targetShop, purchaseRef: '20261207-PIN02', issuerPurchase: 12000
+    })).data;
+    const dashedShort = second.short_code.slice(0, 3) + '-' + second.short_code.slice(3);
+    assert.equal((await guest.request('/coupons/claim', { code: dashedShort })).status, 200);
+    for (let i = 0; i < 4; i++) {
+      assert.equal((await guest.request('/coupons/redeem-pin', { code: second.code, pin: '9999' })).status, 403);
+    }
+    assert.equal((await guest.request('/coupons/redeem-pin', { code: second.code, pin: '9999' })).status, 429);
+    assert.equal((await guest.request('/coupons/redeem-pin', { code: second.code, pin: '2580' })).status, 429);
+    const guestTickets = (await guest.request('/coupons')).data;
+    assert.equal(guestTickets.find(t => t.code === second.code).pin_locked, true);
+
+    const lookedUp = await targetOwner.request('/coupons/lookup', { code: dashedShort });
+    assert.equal(lookedUp.status, 200);
+    assert.equal(lookedUp.data.code, second.code);
+    assert.equal((await targetOwner.request('/coupons/redeem', {
+      code: spacedShort === dashedShort ? second.code : dashedShort,
+      purchaseAmount: 7000, discountAmount: 1000
+    })).status, 200);
+    assert.equal((await targetOwner.request('/coupons/lookup', { code: second.short_code })).data.status, 'used');
+  } finally { sqlite.close(); }
+});
+
+
 
 

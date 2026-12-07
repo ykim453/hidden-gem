@@ -1,7 +1,7 @@
 import { h, useEffect, useState, Button, Field } from "../shared/ui.js";
 import { api } from "../shared/api.js";
 import { samePartnershipArea } from "../shared/shop-location.js";
-import { defaultReceiptRef } from "../shared/coupon-qr.js";
+import { defaultReceiptRef, formatShortCode } from "../shared/coupon-qr.js";
 import { dayKST } from "../shared/dates.js";
 import { COUPON_MIN_ISSUER_PURCHASE, CouponCommonTerms, CouponDetails, CouponImage, MoneyField } from "./coupon-ticket.js";
 
@@ -46,10 +46,13 @@ function IssuedRecordCard({ ticket }) {
   return h('article', { className: 'gem-note wallet-ticket issued-ticket' + (available ? '' : ' spent') },
     h('header', null,
       h('h4', null, ticket.store + (ticket.purchase_ref ? ' · ' + ticket.purchase_ref : '')),
-      h('span', { className: 'coupon-state' }, status)),
+      h('div', { className: 'ticket-header-meta' },
+        ticket.short_code && h('span', { className: 'ticket-short-pill' }, '코드 ' + formatShortCode(ticket.short_code)),
+        h('span', { className: 'coupon-state' }, status))),
     h('p', { className: 'coupon-benefit' }, ticket.benefit),
     h(CouponDetails, { ticket, showTerms: false }),
-    available && h('button', { type: 'button', className: 'coupon-qr-toggle', 'aria-expanded': open, onClick: () => setOpen(!open) }, open ? 'QR 접기' : '손님에게 QR 보기'),
+    available && h('button', { type: 'button', className: 'coupon-qr-toggle', 'aria-expanded': open, onClick: () => setOpen(!open) },
+      open ? 'QR · 공유 접기' : '6자리 코드 · QR 보기'),
     available && open && h(CouponImage, { ticket }));
 }
 
@@ -118,8 +121,8 @@ function PartnerCouponIssuer({ shop, swaps, busy, onIssued }) {
   }
 
   return h('section', { className: 'partner-coupon-issuer' },
-    h('h3', null, '매출 확인 후 옆가게 QR 쿠폰 발행'),
-    h('p', { className: 'muted' }, shop.name + '에서 5,000원 이상 결제한 손님에게 영수증 1건당 원하는 제휴 가게 1곳의 쿠폰 1장을 발행합니다. 2번 결제하면 원하는 제휴 가게로 총 2장을 발행할 수 있어요.'),
+    h('h3', null, '매출 확인 후 옆가게 쿠폰 발행'),
+    h('p', { className: 'muted' }, shop.name + '에서 5,000원 이상 결제한 손님에게 영수증 1건당 원하는 제휴 가게 1곳의 쿠폰(6자리 코드·공유 링크·QR) 1장을 발행합니다. 2번 결제하면 원하는 제휴 가게로 총 2장을 발행할 수 있어요.'),
     h('form', { className: 'gem-form', onSubmit: submit },
       h(Field, { label: '손님이 선택한 사용처 (제휴 가게)' },
         h('select', { value: activeProposal ? String(activeProposal.id) : '', disabled: busy || pending, onChange: e => setSelectedId(e.target.value) },
@@ -136,10 +139,10 @@ function PartnerCouponIssuer({ shop, swaps, busy, onIssued }) {
           h('input', { value: purchaseRef, onChange: e => setPurchaseRef(e.target.value), maxLength: 64, required: true, disabled: busy || pending,
             autoComplete: 'off', placeholder: '예: 20261204-183512-42' }),
           h('button', { type: 'button', className: 'quick-chip', disabled: busy || pending, onClick: () => setPurchaseRef(defaultReceiptRef()) }, '새 번호'))),
-      h(Button, { type: 'submit', disabled: busy || pending }, pending ? '발행 중…' : '옆가게 QR 쿠폰 발행')),
+      h(Button, { type: 'submit', disabled: busy || pending }, pending ? '발행 중…' : '옆가게 쿠폰 발행')),
     error && h('p', { role: 'alert', className: 'coupon-feedback' }, error),
     latest && h('div', { className: 'issued-latest' },
-      h('h4', null, '방금 발행한 쿠폰 — 손님이 카메라로 QR을 찍거나 공유 링크로 바로 받을 수 있어요'),
+      h('h4', null, '방금 발행한 쿠폰 — 6자리 코드를 알려주거나 공유 링크·QR로 손님께 바로 전달하세요'),
       h(CouponImage, { ticket: latest }),
       h(CouponDetails, { ticket: latest })),
     history && history.length > 0 && h('details', { className: 'issued-history-list' },
@@ -162,7 +165,7 @@ function PartnershipDashboard({session,gems,busy,run,refreshSession,findShop,ope
         h('div', { className: 'section-head' },
           h('h2', null, '내 제휴'),
           h(Button, { variant: 'secondary', disabled: busy, onClick: () => run(refreshSession) }, '새로고침')),
-        h('p', { className: 'muted' }, '같은 동네 또는 같은 지역의 다른 업종 가게와 제휴를 맺으면, 매장 5,000원 이상 매출 1건(영수증)당 손님이 원하는 제휴 가게 1곳의 QR 쿠폰을 발행할 수 있어요. (단골 재방문 도장은 ‘매장 도장 관리’에서 별도 운영)'),
+        h('p', { className: 'muted' }, '같은 동네 또는 같은 지역의 다른 업종 가게와 제휴를 맺으면, 매장 5,000원 이상 매출 1건(영수증)당 손님이 원하는 제휴 가게 1곳의 쿠폰을 발행할 수 있어요. (단골 재방문 도장은 ‘매장 도장 관리’에서 별도 운영)'),
         h('form', {className:'gem-form',onSubmit:saveBenefit},
           h(Field,{label:'옆가게에서 소개받은 손님에게 제공할 혜택'},
             h('input',{name:'benefit',key:session.shop.id+'-'+benefit,defaultValue:benefit,maxLength:80,required:true,
@@ -176,7 +179,7 @@ function PartnershipDashboard({session,gems,busy,run,refreshSession,findShop,ope
               onAccept: id => run(async () => {
                 await api('/swaps/' + id + '/accept', {});
                 await refreshSession();
-                setNotice('제휴를 수락했어요. 이제 매출 확인 후 옆가게 QR 쿠폰을 발행할 수 있어요.');
+                setNotice('제휴를 수락했어요. 이제 매출 확인 후 옆가게 쿠폰을 발행할 수 있어요.');
               })
             }))) : h('div', { className: 'empty' }, h('p', null, '아직 주고받은 제안이 없어요.'),
               h(Button, { variant: 'secondary', onClick: findShop }, '협업할 가게 찾기')));

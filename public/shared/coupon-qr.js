@@ -4,8 +4,23 @@ import { room } from './api.js';
 const qrTitle = '숨은 보석 옆가게 쿠폰';
 const practiceTitle = '숨은 보석 체험 쿠폰';
 const couponCode = /^G-[A-F0-9]{12}$/;
+const shortCouponCode = /^\d{6}$/;
 const practiceCode = /^D-[A-F0-9]{12}$/;
 const stampCode = /^[0-9A-F]{12}$/;
+
+function formatShortCode(value) {
+  const digits = String(value || '').replace(/\D/g, '');
+  return digits.length === 6 ? digits.slice(0, 3) + ' ' + digits.slice(3) : String(value || '');
+}
+
+function normalizeCouponInput(raw) {
+  const trimmed = String(raw || '').trim();
+  const upper = trimmed.toUpperCase();
+  if (couponCode.test(upper)) return upper;
+  const digits = trimmed.replace(/[\s-]/g, '');
+  if (shortCouponCode.test(digits)) return digits;
+  return '';
+}
 
 function couponUrl(code, sharedRoom = room) {
   const url = new URL(location.pathname, location.origin);
@@ -126,5 +141,6 @@ function makeStampQrImage(code) {
 export {
   couponTime, defaultReceiptRef, makeCouponImage, makeStampQrImage,
   couponUrl, readCouponLink, readCouponCode, readStampCode,
-  readPracticeLink, practiceUrl, couponCode, practiceCode, stampCode
+  readPracticeLink, practiceUrl, couponCode, shortCouponCode, practiceCode, stampCode,
+  formatShortCode, normalizeCouponInput
 };

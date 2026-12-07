@@ -13,14 +13,15 @@
 
 ## 옆가게 쿠폰과 단골 도장
 
-옆가게 쿠폰은 한 가게에서 구매한 손님에게 같은 동네 또는 같은 생활권의 다른 업종 제휴 가게를 소개하는 1회성 QR 할인권입니다.
+옆가게 쿠폰은 한 가게에서 구매한 손님에게 같은 동네 또는 같은 생활권의 다른 업종 제휴 가게를 소개하는 1회성 할인권입니다.
 
-- **발행·수령·사용 기준**: 실제 제휴가 수락된 뒤 발행 가게에서 **5,000원 이상 결제(영수증 1건)** 마다 손님이 선택한 제휴 가게 1곳의 QR 쿠폰 1장을 발행합니다. 혜택 등록·발행 화면에는 공통 안내(`CouponCommonTerms` · 최소 결제 금액 및 할인율/역마진 참고 기준)를 함께 표시합니다.
-- **QR 딥링크 및 스캔**: 발행된 QR에는 바로 수령·조회할 수 있는 URL(`?coupon=G-...`)이 담깁니다. 손님은 기본 카메라로 QR을 찍어 로그인 후 쿠폰함에 바로 저장하거나 코드를 직접 입력해 보관할 수 있으며, 승인된 사용처 점주는 **내 활동 → 매장 사용 확인**에서 카메라 스캔·QR 사진 선택·코드 입력으로 쿠폰을 조회하고 구매·할인액을 기록해 1회 사용 처리합니다.
+- **발행·수령·사용 기준**: 실제 제휴가 수락된 뒤 발행 가게에서 **5,000원 이상 결제(영수증 1건)** 마다 손님이 선택한 제휴 가게 1곳의 쿠폰 1장을 발행합니다. 혜택 등록·발행 화면에는 공통 안내(`CouponCommonTerms` · 최소 결제 금액 및 할인율/역마진 참고 기준)를 함께 표시합니다.
+- **6자리 간편 코드 · 원클릭 공유 · QR 병행**: 쿠폰 발행 시 `G-XXXXXXXXXXXX` 코드와 함께 **6자리 숫자 간편 코드(예: `482 913`)**가 자동 발급됩니다. 점주는 6자리 코드 복사·공유하기(Web Share API/링크 복사)·QR 이미지 저장 중 편한 방식으로 손님께 전달할 수 있고, 손님은 **내 활동 → 내 쿠폰**에서 6자리 숫자 입력, 공유 링크(`?coupon=...`), 또는 QR 스캔으로 쿠폰함에 바로 보관합니다.
+- **직원 확인용 4자리 매장 PIN (사장님 폰 없이 사용 확정)**: 승인된 점주가 **내 활동 → 매장 사용 확인**에서 숫자 4자리 매장 PIN(`GET/POST /api/coupons/pin`, 솔트 적용 SHA-256 해시 저장)을 설정해 두면, 결제 시 손님 폰 쿠폰 카드의 **직원 확인 (매장 PIN 4자리)** 화면에서 직원이 PIN만 입력해 QR 스캔 없이 바로 1회 사용 확정(`POST /api/coupons/redeem-pin`, 구매·할인액 선택 기록)할 수 있습니다. 5회 연속 오입력 시 해당 쿠폰의 PIN 입력은 잠기며(`429`), 점주의 **매장 사용 확인** 화면에서 6자리 코드 조회나 QR 스캔(`/api/coupons/lookup`, `/api/coupons/redeem`)으로 항상 대체 처리할 수 있습니다.
 - **독립 체험 경로**: 주 화면(내 쿠폰·내 제휴)에는 시연 배너를 노출하지 않으며, 점주 승인 없이 발행·스캔 흐름만 단독으로 점검할 때는 별도 `?view=coupon-practice` 경로([coupon-practice.js](public/features/coupon-practice.js), [practice-coupons.js](worker/features/practice-coupons.js))를 사용할 수 있습니다. 체험 기록은 실제 제휴 쿠폰 실적과 별도 테이블(`practice_coupons`)로 격리 관리합니다.
 - **단골 재방문 도장(다중 적립 지원)**: **내 활동 → 내 쿠폰**에서 가게별 보유 도장, 10개 단위 진행률, 10개 달성 시 보상 쿠폰 사용 가능 배너와 고객 도장 카드 QR/코드를 확인합니다. 승인된 점주는 **내 활동 → 매장 도장 관리**에서 도장 10개 보상 혜택을 등록하고, 고객 도장 카드 QR 스캔 또는 12자리 코드 입력 후 영수증 번호와 함께 **1회 1~10개 다중 적립** 또는 **10개 보상 차감**을 처리합니다.
 
-### 주요 DB 마이그레이션 (`drizzle/0000` ~ `0013`)
+### 주요 DB 마이그레이션 (`drizzle/0000` ~ `0014`)
 
 - `0000`~`0005`: 제휴 제안(`proposals`), 주민 추천·가게 등록(`discoveries`, `discoveries_shops`, `discovery_reactions`), 접근성 제보(`access_reports`, `access_checks`), 가게 운영정보(`shop_information`), 쿠폰 루프 기초 테이블.
 - `0006`: 구 시연 전용 쿠폰 테이블 정리(회원·주민 등록 가게·후기·실제 제휴·발급 쿠폰 보존).
@@ -28,6 +29,7 @@
 - `0008`~`0011`: 옆가게 쿠폰 상세·사용처 결제/할인액 검증, 독립 체험 쿠폰(`practice_coupons`), 매출(영수증) 기반 1건당 1장 발행 제약.
 - `0012_multi_stamps.sql`: `stamp_transactions.delta` 제약을 `1..10` 다중 적립 및 `-10` 보상 사용으로 확장.
 - `0013_admin_sessions.sql`: 운영자 데스크 `HttpOnly` 세션 쿠키(`gem_admin`) 저장용 `admin_sessions` 테이블 추가.
+- `0014_shop_pin_and_short_code.sql`: 매장 직원 확인 4자리 PIN 해시 테이블(`shop_pins`)과 쿠폰 6자리 간편 코드(`short_code`)·PIN 오입력 횟수(`pin_attempts`) 컬럼 추가.
 
 ## 실행 및 배포
 
@@ -35,7 +37,7 @@ Node.js **22.13 이상**에서 별도 외부 패키지 설치 없이 바로 실�
 
 - `npm start`: `node build.mjs && node server.mjs`를 실행해 번들을 생성하고 `http://127.0.0.1:3000`에서 서버를 엽니다.
 - `npm run build`: `public/` 정적 자산과 `worker/` 서버 코드를 단일 번들 `dist/server/index.js`로 빌드합니다.
-- `npm test`: `node build.mjs && node --test tests/*.test.mjs`로 전체 **19개** 단위·통합 테스트를 실행합니다.
+- `npm test`: `node build.mjs && node --test tests/*.test.mjs`로 전체 **20개** 단위·통합 테스트를 실행합니다.
 
 ### 환경변수 및 운영 설정 (`server.mjs` · `worker/router.js`)
 
@@ -67,7 +69,7 @@ Node.js **22.13 이상**에서 별도 외부 패키지 설치 없이 바로 실�
 | 가게 접근성 사진·현장 확인일·주민 확인 | [accessibility.js](public/features/accessibility.js), [visit-tools.js](public/features/visit-tools.js) | [accessibility.js](worker/features/accessibility.js) | `GET /api/gems/access/:shopId`, `GET /api/gems/access/mine`, `POST /api/gems/access`, `POST /api/gems/confirm` | `access_reports`, `access_checks` |
 | 점주 연결 신청·운영자 데스크(승인/반려/해제·모더레이션) | [shop-claims.js](public/features/shop-claims.js) | [shop-claims.js](worker/features/shop-claims.js) | `/api/claims`, `/api/management/{session,login,logout,overview,claims,discoveries/delete,access/delete}` | `ownership_requests`, `admin_sessions`, `members`, `discoveries`, `access_reports` |
 | 이웃가게 제휴 제안·수락·사용 실적 | [partnerships.js](public/features/partnerships.js) | [partnerships.js](worker/features/partnerships.js) | `/api/swaps`, `/api/swaps/:id/accept` | `proposals`, `visitor_coupons` |
-| 손님별 쿠폰 발급·QR 수령·쿠폰함·매장 사용 확인 | [coupons.js](public/features/coupons.js), [coupon-ticket.js](public/features/coupon-ticket.js), [coupon-scanner.js](public/features/coupon-scanner.js) | [coupons.js](worker/features/coupons.js) | `/api/coupons`, `/api/coupons/{issued,issue,claim,lookup,redeem}` | `proposals`, `visitor_coupons` |
+| 손님별 쿠폰 발급·6자리 코드/QR 수령·직원 PIN/매장 사용 확인 | [coupons.js](public/features/coupons.js), [coupon-ticket.js](public/features/coupon-ticket.js), [coupon-scanner.js](public/features/coupon-scanner.js) | [coupons.js](worker/features/coupons.js) | `/api/coupons`, `/api/coupons/{issued,issue,claim,pin,redeem-pin,lookup,redeem}` | `proposals`, `visitor_coupons`, `shop_pins` |
 | 가게별 다중 도장 적립·재방문 할인 | [stamp-wallet.js](public/features/stamp-wallet.js), [stamp-counter.js](public/features/stamp-counter.js) | [stamps.js](worker/features/stamps.js) | `/api/stamps`, `/api/stamps/{card,program,transaction}` | `stamp_programs`, `stamp_cards`, `stamp_transactions` |
 | 내 활동·저장/방문 가게·내 추천·내 제보·쿠폰 | [activity-overview.js](public/features/activity-overview.js) | 기존 추천·접근성·쿠폰 기능 | `GET /api/gems`, `GET /api/gems/access/mine`, `GET /api/coupons` | `discovery_reactions`, `discoveries`, `access_reports`, `access_checks`, `visitor_coupons` |
 | 단골 추천·현장 기록 참여 안내 | [participation.js](public/features/participation.js) | 기존 추천·제보 기능 재사용 | 추천 작성 또는 내 활동으로 이동 | 새 테이블 없음 |
@@ -126,4 +128,4 @@ Node.js **22.13 이상**에서 별도 외부 패키지 설치 없이 바로 실�
 메인은 **숨은 보석**(가게 발견·주소 검색 추천·검색·지도·상세), 서브는 **옆가게**(교차 방문 QR 쿠폰·다중 재방문 도장)와 **배리어프리**(가는 길), 그리고 **운영자 데스크**(`?manage=1`)입니다. 독립 커뮤니티 메뉴·게시판은 범위에서 제외하며, 기존 DB 호환을 위해 과거 마이그레이션 테이블(`threads`, `replies`, `guest_shops`)은 파괴적으로 삭제하지 않고 보존합니다.
 
 - **배리어프리**: 등록된 전체 가게의 현장 기록 유무·확인 날짜, 휠체어·경사로·유아차 조건 필터, 카드별 매장 주차 안내를 제공합니다. 제보 항목은 휠체어, 문턱/계단, 유아차, 주문 방식에 더해 경사로, 출입문 종류, 층간 이동, 장애인 화장실, 장애인 주차구역, 직접 측정한 문 통과 폭(cm), 오는 길 구간 장애물 메모를 지원합니다. 서버는 선택값·측정값·문턱/경사로 모순·확인 날짜·사진을 검증하며, 실제 현장 확인 날짜가 최근인 제보를 우선 표시하고 90일이 지난 기록에는 재확인을 권합니다.
-- **자동 검증 (`npm test`)**: [tests/accessibility.test.mjs](tests/accessibility.test.mjs)(3개)와 [tests/coupons.test.mjs](tests/coupons.test.mjs)(16개) 총 **19개 테스트**를 통해 접근성 추가 시설·모순 차단·확인일 우선, 주소 기반 신규 등록 및 기존 가게 중복 추천 연결, 5,000원 기준 매출당 1장 옆가게 쿠폰·생활권 매칭·단일 사용, 1~10개 다중 도장 적립·10개 사용, 구조화 메뉴 저장, 통합 CSS `!important` 금지, 운영자 데스크 세션·승인/해제·모더레이션·로그아웃을 검증합니다.
+- **자동 검증 (`npm test`)**: [tests/accessibility.test.mjs](tests/accessibility.test.mjs)(3개)와 [tests/coupons.test.mjs](tests/coupons.test.mjs)(17개) 총 **20개 테스트**를 통해 접근성 추가 시설·모순 차단·확인일 우선, 주소 기반 신규 등록 및 기존 가게 중복 추천 연결, 5,000원 기준 매출당 1장 옆가게 쿠폰·생활권 매칭·단일 사용, 6자리 간편 코드·4자리 매장 PIN 확인 및 5회 오입력 잠금, 1~10개 다중 도장 적립·10개 사용, 구조화 메뉴 저장, 통합 CSS `!important` 금지, 운영자 데스크 세션·승인/해제·모더레이션·로그아웃을 검증합니다.

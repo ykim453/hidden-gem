@@ -448,3 +448,195 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+
+/* 4자리 매장 직원 확인 PIN · 6자리 간편 코드 · 원클릭 공유 */
+.ticket-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ticket-short-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border: 1px solid var(--coupon-border);
+  border-radius: 3px;
+  background: var(--coupon-soft);
+  color: var(--coupon-ink);
+  font: 700 .78rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .04em;
+}
+.ticket-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 8px;
+}
+.coupon-pin-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 18px;
+  border: 1px solid var(--coupon);
+  border-radius: var(--t-btn-radius);
+  background: var(--coupon);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  font-size: .9rem;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.coupon-pin-trigger:hover {
+  background: var(--coupon-ink);
+  border-color: var(--coupon-ink);
+}
+.coupon-qr-toggle.is-secondary {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--t-line);
+}
+.coupon-qr-toggle.is-secondary:hover {
+  background: var(--activity-soft);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.coupon-staff-panel {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 8px;
+  padding: 16px;
+  border: 1px solid var(--coupon-border);
+  border-left: 3px solid var(--coupon);
+  border-radius: var(--t-radius);
+  background: var(--coupon-soft);
+}
+.coupon-staff-title {
+  margin: 0;
+  font-size: .96rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.coupon-staff-hint {
+  margin: 0;
+  font-size: .86rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.pin-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+.pin-input-row label {
+  display: grid;
+  gap: 6px;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.pin-input-row input {
+  width: 148px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--t-radius);
+  background: var(--card);
+  color: var(--ink);
+  font: 700 1.08rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .24em;
+  text-align: center;
+}
+.coupon-pin-money {
+  margin-top: 2px;
+}
+.coupon-pin-money > summary {
+  cursor: pointer;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.coupon-pin-fallback {
+  margin: 8px 0 0;
+  font-size: .84rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.coupon-pin-card {
+  margin: 16px 0 22px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--coupon);
+  border-radius: var(--t-radius);
+  background: var(--card);
+}
+.coupon-pin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.coupon-pin-head h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.coupon-pin-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 3px;
+  background: #ecece8;
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 700;
+}
+.coupon-pin-status.is-set {
+  background: var(--coupon);
+  color: #ffffff;
+}
+.redemption-subhead {
+  margin: 20px 0 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.coupon-short-code-box {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 14px 12px;
+  border: 1px solid var(--coupon-border);
+  border-radius: var(--t-radius);
+  background: var(--coupon-soft);
+}
+.coupon-short-label {
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--coupon-ink);
+}
+.coupon-short-digits {
+  font: 800 1.65rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .16em;
+  color: var(--ink);
+}
+.coupon-share-actions .coupon-share-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+.coupon-share-actions .coupon-share-primary:hover {
+  background: var(--green-hover);
+  border-color: var(--green-hover);
+}
+

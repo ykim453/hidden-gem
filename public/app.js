@@ -1,6 +1,6 @@
 import { h, useEffect, useState, Button } from "./shared/ui.js";
 import { api, room } from "./shared/api.js";
-import { couponCode } from "./shared/coupon-qr.js";
+import { normalizeCouponInput } from "./shared/coupon-qr.js";
 import { LoginPanel, joinAsResident } from "./features/accounts.js";
 import { ClaimsDesk } from "./features/shop-claims.js";
 import { Shops } from "./features/shops.js";
@@ -18,8 +18,7 @@ const discoveryViews = [['feed','추천 피드'],['shops','가게 찾기']];
 const ownerViews = [['wallet','내 기록'],['stamps','매장 도장 관리'],['partners','내 제휴'],['redeem','매장 사용 확인']];
 
 function readIncomingCoupon() {
-  const raw = (new URLSearchParams(location.search).get('coupon') || '').trim().toUpperCase();
-  return couponCode.test(raw) ? raw : '';
+  return normalizeCouponInput(new URLSearchParams(location.search).get('coupon') || '');
 }
 
 function clearCouponQuery() {
