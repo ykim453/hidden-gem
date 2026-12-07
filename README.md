@@ -21,7 +21,7 @@
 - **독립 체험 경로**: 주 화면(내 쿠폰·내 제휴)에는 시연 배너를 노출하지 않으며, 점주 승인 없이 발행·스캔 흐름만 단독으로 점검할 때는 별도 `?view=coupon-practice` 경로([coupon-practice.js](public/features/coupon-practice.js), [practice-coupons.js](worker/features/practice-coupons.js))를 사용할 수 있습니다. 체험 기록은 실제 제휴 쿠폰 실적과 별도 테이블(`practice_coupons`)로 격리 관리합니다.
 - **단골 재방문 도장(다중 적립 지원)**: **내 활동 → 내 쿠폰**에서 가게별 보유 도장, 10개 단위 진행률, 10개 달성 시 보상 쿠폰 사용 가능 배너와 고객 도장 카드 QR/코드를 확인합니다. 승인된 점주는 **내 활동 → 매장 도장 관리**에서 도장 10개 보상 혜택을 등록하고, 고객 도장 카드 QR 스캔 또는 12자리 코드 입력 후 영수증 번호와 함께 **1회 1~10개 다중 적립** 또는 **10개 보상 차감**을 처리합니다.
 
-### 주요 DB 마이그레이션 (`drizzle/0000` ~ `0014`)
+### 주요 DB 마이그레이션 (`drizzle/0000` ~ `0015`)
 
 - `0000`~`0005`: 제휴 제안(`proposals`), 주민 추천·가게 등록(`discoveries`, `discoveries_shops`, `discovery_reactions`), 접근성 제보(`access_reports`, `access_checks`), 가게 운영정보(`shop_information`), 쿠폰 루프 기초 테이블.
 - `0006`: 구 시연 전용 쿠폰 테이블 정리(회원·주민 등록 가게·후기·실제 제휴·발급 쿠폰 보존).
@@ -30,6 +30,7 @@
 - `0012_multi_stamps.sql`: `stamp_transactions.delta` 제약을 `1..10` 다중 적립 및 `-10` 보상 사용으로 확장.
 - `0013_admin_sessions.sql`: 운영자 데스크 `HttpOnly` 세션 쿠키(`gem_admin`) 저장용 `admin_sessions` 테이블 추가.
 - `0014_shop_pin_and_short_code.sql`: 매장 직원 확인 4자리 PIN 해시 테이블(`shop_pins`)과 쿠폰 6자리 간편 코드(`short_code`)·PIN 오입력 횟수(`pin_attempts`) 컬럼 추가.
+- `0015_kakao_auth.sql`: `members.kakao_id`(부분 유니크 인덱스)와 OAuth 2.0 CSRF `state` 일회용 검증 테이블(`oauth_states`) 추가.
 
 ## 실행 및 배포
 
@@ -37,19 +38,29 @@ Node.js **22.13 이상**에서 별도 외부 패키지 설치 없이 바로 실�
 
 - `npm start`: `node build.mjs && node server.mjs`를 실행해 번들을 생성하고 `http://127.0.0.1:3000`에서 서버를 엽니다.
 - `npm run build`: `public/` 정적 자산과 `worker/` 서버 코드를 단일 번들 `dist/server/index.js`로 빌드합니다.
-- `npm test`: `node build.mjs && node --test tests/*.test.mjs`로 전체 **20개** 단위·통합 테스트를 실행합니다.
+- `npm test`: `node build.mjs && node --test tests/*.test.mjs`로 전체 **21개** 단위·통합 테스트를 실행합니다.
 
 ### 환경변수 및 운영 설정 (`server.mjs` · `worker/router.js`)
+
+로컬 실행 시 프로젝트 루트의 `.env` 파일이 있으면 `server.mjs`가 자동으로 읽어 환경변수로 주입합니다(`.env`는 `.gitignore`에 포함되어 저장소에 커밋되지 않습니다).
 
 | 항목 | 기본값 / 동작 | 설명 |
 |---|---|---|
 | `PORT` | `3000` | 로컬 HTTP 서버 포트 |
 | `HOST` | `127.0.0.1` | 같은 Wi-Fi 스마트폰 QR 테스트 시 `HOST=0.0.0.0` 지정 |
 | `DB_PATH` | `data/gems.sqlite` | 로컬 SQLite 파일 경로 (시작 시 `drizzle/*.sql` 자동 적용) |
+| `KAKAO_REST_API_KEY` | 필수 (카카오 로그인 활성화) | Kakao Developers 앱의 **REST API 키** (카카오 OAuth 2.0 전용 로그인) |
+| `KAKAO_CLIENT_SECRET` | 선택(미설정 허용) | Kakao Developers 보안 설정에서 Client Secret을 활성화한 경우 입력 |
+| `KAKAO_REDIRECT_URI` | 미설정 시 `{요청 origin}/api/auth/kakao/callback` | 배포 도메인이 고정된 경우 명시 지정 가능 |
 | `GEM_ADMIN_KEY` | 미설정 시 `data/admin-key.txt`에 64자 hex 자동 생성 | 운영자 데스크(`?manage=1`) 로그인 키. 서버는 SHA-256 해시(`ADMIN_KEY_HASH`)로만 검증 |
 | `GET /healthz` | `200 {"ok":true}` | 배포 환경 헬스체크 엔드포인트 |
 | 보안·캐시 헤더 | `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer` | `/images/*`·`/vendor/*`는 `public, max-age=3600`, HTML/JS/CSS는 `no-cache`, API는 `no-store` |
 | 프록시·종료 처리 | `X-Forwarded-Proto: https` 감지, `SIGINT`/`SIGTERM` 안전 종료 | HTTPS 요청에는 세션 쿠키 `Secure` 자동 적용, 종료 시 SQLite 정상 닫기 |
+
+#### 카카오 로그인(OAuth 2.0) 설정 방법
+1. [Kakao Developers](https://developers.kakao.com)에서 애플리케이션을 생성하고 **앱 키 → REST API 키**를 복사합니다.
+2. **제품 설정 → 카카오 로그인**을 **활성화(ON)**하고, **Redirect URI**에 `http://localhost:3000/api/auth/kakao/callback`과 `http://127.0.0.1:3000/api/auth/kakao/callback`(배포 도메인이 있으면 해당 도메인 포함)을 등록합니다. **동의항목**에서 `닉네임(profile_nickname)`을 설정합니다.
+3. 프로젝트 루트에 `.env` 파일을 만들어 `KAKAO_REST_API_KEY=발급받은_REST_API_키`(Client Secret 사용 시 `KAKAO_CLIENT_SECRET=...` 추가)를 저장한 뒤 `npm start`로 재시작합니다. Cloudflare Workers 배포 시에는 `wrangler secret put KAKAO_REST_API_KEY`로 등록합니다.
 
 로컬은 React, Node.js(`node:sqlite`), SQLite를 사용하고 공개 사이트는 React, Cloudflare Workers, D1에서 실행됩니다.
 
@@ -59,7 +70,7 @@ Node.js **22.13 이상**에서 별도 외부 패키지 설치 없이 바로 실�
 
 | 기능 | 화면 파일 | 서버 파일 | 주요 API | 사용하는 DB 테이블 |
 |---|---|---|---|---|
-| 주민 계정 만들기·로그인·닉네임 변경·로그아웃 | [accounts.js](public/features/accounts.js) | [accounts.js](worker/features/accounts.js) | `/api/session`, `/api/session/{join,login,logout,nickname}` | `members`, `member_sessions`, `ownership_requests` |
+| 카카오 OAuth 2.0 전용 로그인·닉네임 변경·로그아웃 | [accounts.js](public/features/accounts.js) | [accounts.js](worker/features/accounts.js) | `/api/auth/kakao/{start,callback}`, `/api/session`, `/api/session/{logout,nickname}` | `members`, `member_sessions`, `oauth_states`, `ownership_requests` |
 | 가게 목록·동네와 업종 필터 | [shops.js](public/features/shops.js) | [shops.js](worker/features/shops.js) | `GET /api/shops` | `discoveries_shops`(주민 등록), `guest_shops`, `ownership_requests`, `shop_information`, `stamp_programs` |
 | 가게 위치 지도·네이버/구글 지도 연결·주소 복사 | [shop-location.js](public/features/shop-location.js), [shop-location.js](public/shared/shop-location.js) | [shops.js](worker/features/shops.js) | `GET /api/shops` | 기존 `address`, `district` 사용 |
 | 메인 지도 탭·가게 검색·목록과 지도 선택 연결 | [map-explorer.js](public/features/map-explorer.js) | [shops.js](worker/features/shops.js), [discoveries.js](worker/features/discoveries.js) | `GET /api/shops`, `GET /api/gems` | 기존 가게·추천·제보·제휴 데이터 사용 |
@@ -83,11 +94,11 @@ Node.js **22.13 이상**에서 별도 외부 패키지 설치 없이 바로 실�
 - [public/shared/api.js](public/shared/api.js)는 같은 방의 API 요청을 보내며, `public/shared/`에는 주소 검색([address-search.js](public/shared/address-search.js)), QR 생성·파싱([coupon-qr.js](public/shared/coupon-qr.js)), 사진 처리([photos.js](public/shared/photos.js)), 위치 검색([shop-location.js](public/shared/shop-location.js)), 날짜 표시([dates.js](public/shared/dates.js)) 유틸이 있습니다.
 - [worker/router.js](worker/router.js)는 `/healthz`, 정적 자산(보안·캐시 헤더 포함), API 요청 방식과 세션을 확인한 뒤 해당 기능의 서버 함수로 전달합니다. [worker/shared/http.js](worker/shared/http.js)에 공통 JSON 응답·보안 헤더·입력 검사 함수가 있습니다.
 - [build.mjs](build.mjs)는 브라우저 파일과 서버 기능 파일들을 하나의 배포용 `dist/server/index.js`로 묶습니다. 수정할 파일은 `public/` 또는 `worker/` 안의 원본입니다.
-- [server.mjs](server.mjs)는 로컬 Node.js 서버를 띄우고 SQLite를 연결합니다. [drizzle/](drizzle/)의 SQL(`0000`~`0014`, [drizzle/meta/_journal.json](drizzle/meta/_journal.json) 동기화)을 번호 순서대로 적용하고 이미 적용한 파일명은 `migrations`에 기록합니다.
+- [server.mjs](server.mjs)는 로컬 Node.js 서버를 띄우고 SQLite를 연결합니다. [drizzle/](drizzle/)의 SQL(`0000`~`0015`, [drizzle/meta/_journal.json](drizzle/meta/_journal.json) 동기화)을 번호 순서대로 적용하고 이미 적용한 파일명은 `migrations`에 기록합니다.
 
 ## 주민과 점주
 
-- **이웃 계정**: 로그인 버튼을 누르면 자동 닉네임으로 이웃 계정이 생성되며 같은 브라우저에서 새로고침해도 세션이 유지됩니다. 상단 닉네임 → **내 로그인 키 보관하기**에서 키를 보관하고, 다른 기기에서는 **기존 계정으로 전환**에서 키를 입력해 같은 쿠폰함과 도장을 이어 쓸 수 있습니다.
+- **카카오 계정 전용 로그인**: 상단 **로그인** 버튼을 누르면 **카카오로 로그인(OAuth 2.0)**으로 접속합니다. 기존 원클릭 이웃 계정·로그인 키 전환(`/api/session/join`, `/api/session/login`)은 비활성화(`403`)되어 오로지 카카오 계정으로만 로그인할 수 있습니다. 처음 로그인하면 카카오 닉네임으로 계정이 생성되며, 같은 카카오 계정으로 다른 기기에서 로그인하면 보유 쿠폰함·단골 도장·추천글·점주 연결 상태가 그대로 이어집니다.
 - **주소 검색으로 가게 추천하기**: 발견 피드의 **가게 추천하기**를 누르면 기존 가게 목록 드롭다운 대신 **카카오 우편번호(도로명·지번) 인라인 주소 검색**([address-search.js](public/shared/address-search.js), `t1.kakaocdn.net`)으로 가게 위치를 찾습니다. 주소를 선택하면 도로명 주소와 동네가 자동 입력되며, 외부 스크립트가 차단된 환경에서는 직접 입력으로 자동 전환됩니다. 입력한 `가게 이름 + 동네`가 이미 등록된 매장과 일치하면 중복 매장을 만들지 않고 기존 가게에 새 추천글이 자연스럽게 추가됩니다. 이미 보고 있는 가게에 추천을 남길 때는 가게 상세의 **이 가게 추천하기** 버튼을 사용합니다.
 - **점주 연결 및 가게 정보 관리**: 가게 상세에서 **점주 연결 신청**을 제출하면 운영자 승인 후 해당 계정이 점주 권한을 얻습니다. 승인된 점주는 가게 상세나 지도 패널 홈의 **가게 정보 수정**에서 주소·찾아가는 길·영업시간·전화번호·편의시설·구조화된 메뉴/가격을 직접 수정할 수 있습니다. (저장된 영업시간 문장을 그대로 표시하며 자동 영업상태 계산은 제공하지 않습니다.)
 - **제휴·쿠폰·도장 운영**: 두 점주가 같은 동네 또는 같은 생활권(광역시·시/군)의 다른 업종 가게끼리 제안·수락한 뒤, 발행 가게 점주가 **내 활동 → 내 제휴**에서 5,000원 이상 매출 1건당 옆가게 쿠폰(6자리 간편 코드·공유 링크·QR) 1장을 발행합니다. 사용처 점주는 **내 활동 → 매장 사용 확인**에서 4자리 매장 PIN을 설정해 손님 화면에서 바로 사용 확정하거나, 6자리 코드·QR 조회로 사용 처리합니다. 단골 도장은 제휴 여부와 무관하게 **내 활동 → 매장 도장 관리**에서 단독 운영(1회 1~10개 적립, 10개 보상 차감)할 수 있습니다.
@@ -128,4 +139,4 @@ Node.js **22.13 이상**에서 별도 외부 패키지 설치 없이 바로 실�
 메인은 **숨은 보석**(가게 발견·주소 검색 추천·검색·지도·상세), 서브는 **옆가게**(교차 방문 쿠폰: 4자리 매장 PIN·6자리 코드·QR · 다중 재방문 도장)와 **배리어프리**(가는 길), 그리고 **운영자 데스크**(`?manage=1`)입니다. 세부 기능 명세는 [개발계획서_기능목록.txt](개발계획서_기능목록.txt)에도 동기화되어 있습니다. 독립 커뮤니티 메뉴·게시판은 범위에서 제외하며, 기존 DB 호환을 위해 과거 마이그레이션 테이블(`threads`, `replies`, `guest_shops`)은 파괴적으로 삭제하지 않고 보존합니다.
 
 - **배리어프리**: 등록된 전체 가게의 현장 기록 유무·확인 날짜, 휠체어·경사로·유아차 조건 필터, 카드별 매장 주차 안내를 제공합니다. 제보 항목은 휠체어, 문턱/계단, 유아차, 주문 방식에 더해 경사로, 출입문 종류, 층간 이동, 장애인 화장실, 장애인 주차구역, 직접 측정한 문 통과 폭(cm), 오는 길 구간 장애물 메모를 지원합니다. 서버는 선택값·측정값·문턱/경사로 모순·확인 날짜·사진을 검증하며, 실제 현장 확인 날짜가 최근인 제보를 우선 표시하고 90일이 지난 기록에는 재확인을 권합니다.
-- **자동 검증 (`npm test`)**: [tests/accessibility.test.mjs](tests/accessibility.test.mjs)(3개)와 [tests/coupons.test.mjs](tests/coupons.test.mjs)(17개) 총 **20개 테스트**를 통해 접근성 추가 시설·모순 차단·확인일 우선, 주소 기반 신규 등록 및 기존 가게 중복 추천 연결, 5,000원 기준 매출당 1장 옆가게 쿠폰·생활권 매칭·단일 사용, 6자리 간편 코드·4자리 매장 PIN 확인 및 5회 오입력 잠금, 1~10개 다중 도장 적립·10개 사용, 구조화 메뉴 저장, 통합 CSS `!important` 금지, 운영자 데스크 세션·승인/해제·모더레이션·로그아웃을 검증합니다.
+- **자동 검증 (`npm test`)**: [tests/accessibility.test.mjs](tests/accessibility.test.mjs)(3개)와 [tests/coupons.test.mjs](tests/coupons.test.mjs)(18개) 총 **21개 테스트**를 통해 접근성 추가 시설·모순 차단·확인일 우선, 주소 기반 신규 등록 및 기존 가게 중복 추천 연결, 5,000원 기준 매출당 1장 옆가게 쿠폰·생활권 매칭·단일 사용, 6자리 간편 코드·4자리 매장 PIN 확인 및 5회 오입력 잠금, 1~10개 다중 도장 적립·10개 사용, 구조화 메뉴 저장, 통합 CSS `!important` 금지, 운영자 데스크 세션·승인/해제·모더레이션·로그아웃, 그리고 **카카오 OAuth 2.0 인가·CSRF/재사용 방어·재로그인·비회원 로그인 API 차단(403)**을 검증합니다.
