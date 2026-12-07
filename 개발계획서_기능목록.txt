@@ -136,3 +136,9 @@
 [운영·배포 및 자동 검증]
 - 로컬 서버(`server.mjs`): `.env` 자동 로더(`KAKAO_REST_API_KEY`, `KAKAO_CLIENT_SECRET`, `KAKAO_REDIRECT_URI`), `GET /healthz` 헬스체크, 보안·캐시 헤더(`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), `SIGINT`/`SIGTERM` 안전 종료, 시작 시 `drizzle/0000`~`0015` SQL 마이그레이션 자동 적용(`drizzle/meta/_journal.json` 동기화).
 - 자동 테스트(`npm test`): `tests/accessibility.test.mjs`(3개) + `tests/coupons.test.mjs`(18개) 총 21개 단위·통합 테스트로 전체 핵심 흐름(카카오 OAuth 2.0 인가·CSRF/재사용 방어·비회원 로그인 API 403 차단 포함)을 검증한다.
+
+[DB ERD 및 프로젝트 산출물]
+- DB ERD(`docs/DB_ERD.md`, `docs/db-erd.png`): `drizzle/0000`~`0015` 16개 마이그레이션 기준 전체 21개 테이블(핵심 활성 18개 + 하위 호환 보존 3개 `guest_shops`, `threads`, `replies`)의 Crow's Foot 다이어그램, Mermaid `erDiagram`, PK/FK/UNIQUE/CHECK 제약을 정리한다.
+- 발표 자료(`presentation/숨은보석_프로젝트_발표자료.pptx`): 중복·반복 슬라이드를 제거 및 병합해 핵심 25슬라이드(4인 팀)로 압축하고 최신 Crow's Foot DB ERD를 반영한다.
+- 화면 시연 영상(`demo-video/hidden-gem-demo.mp4`): 카카오 로그인부터 4자리 매장 PIN 쿠폰, 다중 도장, 운영자 데스크까지 53초 FHD(1920×1080 · 60fps) 실동작 데모를 제공한다.
+

@@ -21,6 +21,17 @@
 - **독립 체험 경로**: 주 화면(내 쿠폰·내 제휴)에는 시연 배너를 노출하지 않으며, 점주 승인 없이 발행·스캔 흐름만 단독으로 점검할 때는 별도 `?view=coupon-practice` 경로([coupon-practice.js](public/features/coupon-practice.js), [practice-coupons.js](worker/features/practice-coupons.js))를 사용할 수 있습니다. 체험 기록은 실제 제휴 쿠폰 실적과 별도 테이블(`practice_coupons`)로 격리 관리합니다.
 - **단골 재방문 도장(다중 적립 지원)**: **내 활동 → 내 쿠폰**에서 가게별 보유 도장, 10개 단위 진행률, 10개 달성 시 보상 쿠폰 사용 가능 배너와 고객 도장 카드 QR/코드를 확인합니다. 승인된 점주는 **내 활동 → 매장 도장 관리**에서 도장 10개 보상 혜택을 등록하고, 고객 도장 카드 QR 스캔 또는 12자리 코드 입력 후 영수증 번호와 함께 **1회 1~10개 다중 적립** 또는 **10개 보상 차감**을 처리합니다.
 
+### DB ERD 및 스키마 구조
+
+전체 데이터베이스의 엔티티-관계도(Crow's Foot ERD), 인터랙티브 Mermaid `erDiagram`, 그리고 테이블별 기본키·외래키·유니크·CHECK 제약 명세는 [docs/DB_ERD.md](docs/DB_ERD.md)에서 확인할 수 있습니다. (총 **21개 테이블**: 활성 **18개** + 하위 호환 보존 **3개** `guest_shops`, `threads`, `replies`)
+
+![숨은 보석 DB ERD](docs/db-erd.png)
+
+- **1. 인증 · 점주 · 운영자 (5)**: `members` (`kakao_id` 부분 유니크), `member_sessions`, `oauth_states` (카카오 CSRF 1회용), `ownership_requests`, `admin_sessions`
+- **2. 옆가게 제휴 · 쿠폰 · 매장 PIN (4)**: `proposals`, `visitor_coupons` (영수증당 1장 유니크 · 6자리 간편 코드 · PIN 5회 잠금), `shop_pins` (Salted SHA-256), `practice_coupons`
+- **3. 단골 재방문 다중 도장 (3)**: `stamp_programs`, `stamp_cards`, `stamp_transactions` (`delta` `1..10` 또는 `-10` CHECK 원장)
+- **4. 가게 · 이웃 추천 · 배리어프리 (6)**: `discoveries_shops`, `shop_information`, `discoveries`, `discovery_reactions`, `access_reports`, `access_checks`
+
 ### 주요 DB 마이그레이션 (`drizzle/0000` ~ `0015`)
 
 - `0000`~`0005`: 제휴 제안(`proposals`), 주민 추천·가게 등록(`discoveries`, `discoveries_shops`, `discovery_reactions`), 접근성 제보(`access_reports`, `access_checks`), 가게 운영정보(`shop_information`), 쿠폰 루프 기초 테이블.
@@ -140,3 +151,13 @@ Node.js **22.13 이상**에서 별도 외부 패키지 설치 없이 바로 실�
 
 - **배리어프리**: 등록된 전체 가게의 현장 기록 유무·확인 날짜, 휠체어·경사로·유아차 조건 필터, 카드별 매장 주차 안내를 제공합니다. 제보 항목은 휠체어, 문턱/계단, 유아차, 주문 방식에 더해 경사로, 출입문 종류, 층간 이동, 장애인 화장실, 장애인 주차구역, 직접 측정한 문 통과 폭(cm), 오는 길 구간 장애물 메모를 지원합니다. 서버는 선택값·측정값·문턱/경사로 모순·확인 날짜·사진을 검증하며, 실제 현장 확인 날짜가 최근인 제보를 우선 표시하고 90일이 지난 기록에는 재확인을 권합니다.
 - **자동 검증 (`npm test`)**: [tests/accessibility.test.mjs](tests/accessibility.test.mjs)(3개)와 [tests/coupons.test.mjs](tests/coupons.test.mjs)(18개) 총 **21개 테스트**를 통해 접근성 추가 시설·모순 차단·확인일 우선, 주소 기반 신규 등록 및 기존 가게 중복 추천 연결, 5,000원 기준 매출당 1장 옆가게 쿠폰·생활권 매칭·단일 사용, 6자리 간편 코드·4자리 매장 PIN 확인 및 5회 오입력 잠금, 1~10개 다중 도장 적립·10개 사용, 구조화 메뉴 저장, 통합 CSS `!important` 금지, 운영자 데스크 세션·승인/해제·모더레이션·로그아웃, 그리고 **카카오 OAuth 2.0 인가·CSRF/재사용 방어·재로그인·비회원 로그인 API 차단(403)**을 검증합니다.
+
+## 프로젝트 산출물 및 문서
+
+| 산출물 | 경로 | 설명 |
+|---|---|---|
+| DB ERD 문서 · 다이어그램 | [docs/DB_ERD.md](docs/DB_ERD.md), [docs/db-erd.png](docs/db-erd.png) | `drizzle/0000`~`0015` 기반 활성 18 테이블 Crow's Foot ERD · Mermaid `erDiagram` · 무결성 제약 명세 |
+| 프로젝트 발표 자료 | [presentation/숨은보석_프로젝트_발표자료.pptx](presentation/%EC%88%A8%EC%9D%80%EB%B3%B4%EC%84%9D_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_%EB%B0%9C%ED%91%9C%EC%9E%90%EB%A3%8C.pptx) | 중복 슬라이드를 제거·병합해 핵심 흐름으로 압축한 **25슬라이드** 발표 자료 (4인 팀 · 최신 Crow's Foot ERD 반영) |
+| 화면 시연 영상 | [demo-video/hidden-gem-demo.mp4](demo-video/hidden-gem-demo.mp4) | 카카오 로그인 → 발견·주소 검색 → 지도·배리어프리 → 4자리 PIN 쿠폰 → 다중 도장 → 운영자 데스크 53초 FHD(1920×1080 · 60fps) 데모 |
+| 기능 상세 명세서 | [개발계획서_기능목록.txt](%EA%B0%9C%EB%B0%9C%EA%B3%84%ED%9A%8D%EC%84%9C_%EA%B8%B0%EB%8A%A5%EB%AA%A9%EB%A1%9D.txt) | 최신 구현(카카오 OAuth 2.0, 4자리 매장 PIN, 다중 도장, 운영자 데스크)과 동기화된 기능 명세 |
+
